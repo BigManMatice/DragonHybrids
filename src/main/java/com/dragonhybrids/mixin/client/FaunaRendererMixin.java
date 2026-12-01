@@ -129,7 +129,7 @@ public abstract class FaunaRendererMixin<T extends FaunaBase> {
         // 1. Render glowing emissive fire-coat overlay across the dragon's wing membranes
         WornMembranes.draw(context, DRAGONHYBRIDS_WINGS, 0.0625f, fireBuffer, fullBright, overlay);
 
-        // 2. If this species has a worn coat model, render it too; otherwise emit flames directly from body & wings
+        // 2. If this species has a worn coat model, render it; otherwise emit flames from body & wings
         CompiledBodies.Body body = CompiledBodies.of(dragon.getId(), dragon.speciesId());
         Skeleton coatSkel = null;
         if (body != null) {
@@ -139,11 +139,11 @@ public abstract class FaunaRendererMixin<T extends FaunaBase> {
             });
         }
 
-        PoseStack poseStack = new PoseStack();
-        poseStack.last().pose().set(context.renderer().modelRenderTranslations());
-        poseStack.last().normal().set(context.renderer().modelRenderNormal());
-
         if (coatSkel != null && body != null) {
+            PoseStack poseStack = new PoseStack();
+            poseStack.last().pose().set(context.renderer().modelRenderTranslations());
+            poseStack.last().normal().set(context.renderer().modelRenderNormal());
+
             Model coatModel = CompiledBodies.worn(body, "monstrous_nightmare_coat");
             if (coatModel == null || !ModelSkin.draw(
                     dragon,
@@ -189,7 +189,6 @@ public abstract class FaunaRendererMixin<T extends FaunaBase> {
                         pt -> dragon.level().addParticle(flameParticle, pt.x, pt.y, pt.z, 0.0D, 0.0D, 0.0D)
                 );
             } else {
-                // Spawn jacket flames across body bounding box for non-Nightmare skeletons
                 double hw = dragon.getBbWidth() * 0.45D;
                 double h = dragon.getBbHeight() * 0.85D;
                 for (int i = 0; i < 6; i++) {

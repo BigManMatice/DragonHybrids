@@ -13,6 +13,7 @@ import net.magister.bookofdragons.entity.ability.SelfImmolationAbility;
 import net.magister.bookofdragons.entity.ability.SpikeBarrageAbility;
 import net.magister.bookofdragons.entity.ability.StingAbility;
 import net.magister.bookofdragons.entity.base.dragon.DragonBase;
+import net.magister.bookofdragons.entity.custom.dragon.MonstrousnightmareEntity;
 import net.magister.liberanimalium.chassis.ability.FaunaAbility;
 import net.magister.liberanimalium.chassis.component.ranged.OmniAttackHandler;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.awt.Color;
+import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 
@@ -37,6 +39,9 @@ public final class HybridHelper {
     public static final String NBT_FATHER_SPECIES = "FatherSpecies";
     public static final String NBT_RESOLVED_SPECIES = "ResolvedSpecies";
     public static final String NBT_GENERATION = "Generation";
+
+    public static final ResourceLocation GAS_BREATH_ATTACK_ID =
+            ResourceLocation.fromNamespaceAndPath("bookofdragons", "gas_breath");
 
     private static final ResourceLocation HYBRID_HEALTH_MOD =
             ResourceLocation.fromNamespaceAndPath("dragonhybrids", "hybrid_vigor_health");
@@ -65,7 +70,7 @@ public final class HybridHelper {
             Map.entry("deadlynadder", ResourceLocation.fromNamespaceAndPath("bookofdragons", "precise_beam")),
             Map.entry("monstrousnightmare", ResourceLocation.fromNamespaceAndPath("bookofdragons", "standard_flame")),
             Map.entry("gronckle", ResourceLocation.fromNamespaceAndPath("bookofdragons", "magmaball")),
-            Map.entry("hideouszippleback", ResourceLocation.fromNamespaceAndPath("bookofdragons", "gas_breath")),
+            Map.entry("hideouszippleback", GAS_BREATH_ATTACK_ID),
             Map.entry("skrill", ResourceLocation.fromNamespaceAndPath("bookofdragons", "lightning_beam")),
             Map.entry("whisperingdeath", ResourceLocation.fromNamespaceAndPath("bookofdragons", "whispering_fire")),
             Map.entry("speedstinger", ResourceLocation.fromNamespaceAndPath("bookofdragons", "melee_only")),
@@ -200,6 +205,11 @@ public final class HybridHelper {
                 ? forcedAbilitySpecies
                 : rollWeightedSpecies(motherSpecies, fatherSpecies, random, false);
 
+        ResourceLocation resolvedBreathAttack = getBreathAttackId(breathSpecies);
+        if (GAS_BREATH_ATTACK_ID.equals(resolvedBreathAttack)) {
+            abilitySpecies = "hideouszippleback";
+        }
+
         double variance = ModConfig.HYBRID_SCALE_VARIANCE.get();
         float scale = 1.0f + (float) ((random.nextDouble() * 2.0 - 1.0) * variance);
         int rgb = computeBlendTint(motherSpecies, fatherSpecies, random);
@@ -285,36 +295,71 @@ public final class HybridHelper {
             return;
         }
 
-        // 1. Apply inherited ranged breath attack to OmniAttackHandler
+        // 1. Apply inherited ranged breath attack to OmniAttackHandler cleanly
         String breathSource = data.effectiveBreathSpecies();
         ResourceLocation targetAttackId = getBreathAttackId(breathSource);
         if (targetAttackId != null && dragon.componentRegistry != null) {
             OmniAttackHandler rangedHandler = dragon.componentRegistry.get(OmniAttackHandler.class);
             if (rangedHandler != null) {
-                boolean changed = !targetAttackId.equals(rangedHandler.getAttackId());
+                String side = dragon.level().isClientSide() ? "CLIENT" : "SERVER";
+                ResourceLocation beforeId = rangedHandler.getAttackId();
+                boolean changed = !targetAttackId.equals(beforeId);
                 if (changed) {
+                    resetActiveBreathState(rangedHandler);
                     rangedHandler.setAttackId(targetAttackId);
-                }
-                rangedHandler.onAttach(dragon);
-                if (changed && rangedHandler.isStream() && rangedHandler.getCurrentFuel() <= 0) {
-                    int maxFuel = rangedHandler.fuelTicksRemaining();
-                    if (maxFuel > 0 && maxFuel < Integer.MAX_VALUE) {
-                        rangedHandler.setCurrentFuel(maxFuel);
+                    rangedHandler.onAttach(dragon);
+                    if (rangedHandler.isStream() && rangedHandler.getCurrentFuel() <= 0) {
+                        int maxFuel = rangedHandler.fuelTicksRemaining();
+                        if (maxFuel > 0 && maxFuel < Integer.MAX_VALUE) {
+                            rangedHandler.setCurrentFuel(maxFuel);
+                        }
                     }
+                    System.out.println("[DragonHybrids Debug][" + side + "] entity=" + dragon.getId()
+                            + " breathSpecies=" + breathSource
+                            + " target=" + targetAttackId
+                            + " before=" + beforeId
+                            + " after=" + rangedHandler.getAttackId());
                 }
             }
         }
 
-        // 2. Apply inherited special ability if it differs from the dragon's current ability class
-        String abilitySource = data.effectiveAbilitySpecies();
-        FaunaAbility desiredAbility = createAbilityForSpecies(abilitySource);
-        FaunaAbility currentAbility = dragon.getSecondaryAbility();
+        // 2. If breath is gas_breath, special ability MUST always be GasIgniteAbility
+        FaunaAbility desiredAbility = GAS_BREATH_ATTACK_ID.equals(targetAttackId)
+                ? new GasIgniteAbility()
+                : createAbilityForSpecies(data.effectiveAbilitySpecies());
 
+        FaunaAbility currentAbility = dragon.getSecondaryAbility();
         boolean alreadyMatches = (desiredAbility == null && currentAbility == null)
                 || (desiredAbility != null && currentAbility != null && desiredAbility.getClass() == currentAbility.getClass());
 
         if (!alreadyMatches) {
+            if (currentAbility != null && currentAbility.isActive()) {
+                currentAbility.onDeactivate(dragon);
+            }
             dragon.setSecondaryAbility(desiredAbility);
+        }
+
+        // 3. Ensure Nightmare immolation flag only stays true when SelfImmolationAbility is actually active
+        if (dragon instanceof MonstrousnightmareEntity nightmare) {
+            boolean immolationActive = dragon.getSecondaryAbility() instanceof SelfImmolationAbility act && act.isActive();
+            if (nightmare.isSelfImmolating() != immolationActive) {
+                nightmare.setSelfImmolating(immolationActive);
+            }
+        }
+    }
+
+    private static void resetActiveBreathState(OmniAttackHandler rangedHandler) {
+        rangedHandler.stopBreathing();
+        rangedHandler.cancelCharge();
+        rangedHandler.setBreathing(false);
+        rangedHandler.setCharging(false);
+        rangedHandler.setFiringTicks(0);
+        rangedHandler.setWindupTicks(0);
+        try {
+            var field = OmniAttackHandler.class.getDeclaredField("newAttackState");
+            field.setAccessible(true);
+            field.set(rangedHandler, null);
+        } catch (ReflectiveOperationException ignored) {
         }
     }
 

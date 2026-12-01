@@ -117,7 +117,9 @@
   },
   "bookofdragons:scale_collector": {
     "criteria": {
-      "has_nightfury_scales": "2026-12-01 16:21:08 +0100"
+      "has_monstrousnightmare_scales": "2026-12-01 19:46:55 +0100",
+      "has_nightfury_scales": "2026-12-01 16:21:08 +0100",
+      "has_hiddeouszippleback_scales": "2026-12-01 19:59:18 +0100"
     },
     "done": false
   },

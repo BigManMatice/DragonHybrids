@@ -7,7 +7,9 @@
     "BreedingMixin",
     "DragonBaseTickMixin",
     "DragonEggMixin",
-    "EntityTypeNameMixin"
+    "EntityTypeNameMixin",
+    "SpikeBarrageAbilityMixin",
+    "OmniAttackHandlerMixin"
   ],
   "client": [
     "client.FaunaRendererMixin"

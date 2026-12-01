@@ -1,23 +1,3 @@
-/kill @e[type=bookofdragons:monstrousnightmare]
-/dragonhybrids spawn bookofdragons:gronckle bookofdragons:hideous_zippleback
-/dragonhybrids spawn bookofdragons:nightfury bookofdragons:monstrousnightmare
-/dragonhybrids dump
-/tp Dev 1535 ~ 1564
-/summon bookofdragons:deadlynadder
-/summon bookofdragons:nightfury
-/effect give Dev minecraft:strength 555 99 true
-/summon bookofdragons:nightfury
-/dragonhybrids dump
-/dragonhybrids spawn bookofdragons:gronckle bookofdragons:hideous_zippleback
-/dragonhybrids spawn bookofdragons:nightmare_plush bookofdragons:hideous_zippleback
-/dragonhybrids spawn bookofdragons:monstrousnightmare bookofdragons:hideous_zippleback
-/kill @e
-/dragonhybrids spawn bookofdragons:nightfury bookofdragons:monstrousnightmare 1 bookofdragons:monstrousnightmare bookofdragons:monstrousnightmare
-/give Dev minecraft:debug_tame_stick
-/give Dev bookofdragons:debug_tame_stick
-/dragonhybrids dump
-/weather clear
-/effect give Dev minecraft:strength 5555 255 true
 /dragonhybrids spawn bookofdragons:nightfury bookofdragons:monstrousnightmare 1 bookofdragons:monstrousnightmare bookofdragons:monstrousnightmare
 /dragonhybrids dump
 /time set day
@@ -48,3 +28,23 @@
 /kill @a
 /kill @e
 /time set day
+/dragonhybrids spawn bookofdragons:deadlynadder bookofdragons:monstrousnightmare 1 bookofdragons:deadlynadder bookofdragons:monstrousnightmare
+/summon bookofdragons:monstrousnightmare
+/dragonhybrids dump
+/weather rain
+/weather clear
+/effect give Dev minecraft:strength infinite 255 true
+/dragonhybrids spawn bookofdragons:deadlynadder bookofdragons:monstrousnightmare 1 bookofdragons:deadlynadder bookofdragons:skrill
+/dragonhybrids spawn bookofdragons:deadlynadder bookofdragons:monstrousnightmare 1 bookofdragons:deadlynadder bookofdragons:deadlynadder
+/dragonhybrids spawn bookofdragons:nightfury bookofdragons:monstrousnightmare 1 bookofdragons:deadlynadder bookofdragons:deadlynadder
+/dragonhybrids spawn bookofdragons:nightfury bookofdragons:monstrousnightmare 1 bookofdragons:deadlynadder bookofdragons:nightfury
+/dragonhybrids spawn bookofdragons:nightfury bookofdragons:monstrousnightmare 1 bookofdragons:deadlynadder bookofdragons:hideous_zippleback
+/dragonhybrids spawn bookofdragons:hideous_zippleback bookofdragons:monstrousnightmare 1 bookofdragons:deadlynadder bookofdragons:hideous_zippleback
+/dragonhybrids spawn bookofdragons:deadlynadder bookofdragons:nightfury 1 bookofdragons:gronckle bookofdragons:deadlynadder
+/dragonhybrids spawn bookofdragons:deadlynadder bookofdragons:monstrousnightmare 1 bookofdragons:deadlynadder bookofdragons:deadlynadder
+/dragonhybrids spawn bookofdragons:deadlynadder bookofdragons:hideous_zippleback 1 bookofdragons:deadlynadder bookofdragons:deadlynadder
+/dragonhybrids dump
+/time set day
+/gamerule doDaylightCycle false
+/dragonhybrids dump
+/dragonhybrids spawn bookofdragons:deadlynadder bookofdragons:monstrousnightmare 1 bookofdragons:deadlynadder bookofdragons:deadlynadder

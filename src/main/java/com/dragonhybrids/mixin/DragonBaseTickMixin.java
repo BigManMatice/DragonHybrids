@@ -7,6 +7,7 @@ import com.dragonhybrids.util.HybridHelper;
 import net.magister.bookofdragons.entity.ability.LightningShieldAbility;
 import net.magister.bookofdragons.entity.ability.SelfImmolationAbility;
 import net.magister.bookofdragons.entity.base.dragon.DragonBase;
+import net.magister.bookofdragons.entity.custom.dragon.MonstrousnightmareEntity;
 import net.magister.bookofdragons.entity.custom.dragon.SkrillEntity;
 import net.magister.liberanimalium.chassis.ability.FaunaAbility;
 import net.minecraft.core.particles.ParticleOptions;
@@ -33,11 +34,12 @@ public abstract class DragonBaseTickMixin {
         if (!level.isClientSide()) {
             if (self.tickCount <= 5 || self.tickCount % 40 == 0) {
                 HybridHelper.applyInheritedBreathAndAbility(self, data);
+                data = self.getData(HybridAttachments.HYBRID_DATA);
             }
 
             FaunaAbility ability = self.getSecondaryAbility();
 
-            // Auto-deactivate Self-Immolation if dragon is incapacitated or dismounted without a combat target
+            // Auto-deactivate Self-Immolation when incapacitated or dismounted without a live combat target
             if (ability instanceof SelfImmolationAbility && ability.isActive()) {
                 boolean noRiderOrTarget = self.getControllingPassenger() == null && self.engagedTarget() == null;
                 if (self.isIncapacitated() || noRiderOrTarget) {
@@ -45,9 +47,14 @@ public abstract class DragonBaseTickMixin {
                 }
             }
 
+            boolean immolationActive = ability instanceof SelfImmolationAbility act && act.isActive();
+            if (self instanceof MonstrousnightmareEntity nightmare && nightmare.isSelfImmolating() != immolationActive) {
+                nightmare.setSelfImmolating(immolationActive);
+            }
+
             int desiredVisual = HybridData.VISUAL_NONE;
             if (ability != null && ability.isActive()) {
-                if (ability instanceof SelfImmolationAbility) {
+                if (immolationActive) {
                     desiredVisual = HybridData.VISUAL_IMMOLATION;
                 } else if (ability instanceof LightningShieldAbility) {
                     desiredVisual = HybridData.VISUAL_LIGHTNING_SHIELD;
@@ -60,12 +67,9 @@ public abstract class DragonBaseTickMixin {
                 HybridNetwork.syncToTracking(self, updated);
             }
         } else {
-            if (self.tickCount <= 5 || self.tickCount % 40 == 0) {
-                HybridHelper.applyInheritedBreathAndAbility(self, data);
-            }
-
+            // Client receives breath/ability state via SyncHybridPayload; only render client-side auras here
             if (data.activeVisualState() == HybridData.VISUAL_LIGHTNING_SHIELD && !(self instanceof SkrillEntity)) {
-                spawnAuraParticles(self, level, ParticleTypes.ELECTRIC_SPARK, 5);
+                spawnAuraParticles(self, level, ParticleTypes.ELECTRIC_SPARK, 4);
             }
         }
     }
