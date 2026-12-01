@@ -6,7 +6,7 @@ entityDistanceScaling:1.0
 entityShadows:true
 forceUnicodeFont:false
 japaneseGlyphVariants:false
-fov:0.0
+fov:1.0
 fovEffectScale:1.0
 darknessEffectScale:1.0
 glintSpeed:0.5
@@ -133,7 +133,7 @@ key_key.bookofdragons.debug_toggle:key.keyboard.f4
 key_key.bookofdragons.roost_lines:key.keyboard.f6
 key_key.dragonbond.open_menu:key.keyboard.j
 key_key.dragonbond.read_dragon:key.keyboard.k
-soundCategory_master:1.0
+soundCategory_master:0.018211920529801324
 soundCategory_music:1.0
 soundCategory_record:1.0
 soundCategory_weather:1.0

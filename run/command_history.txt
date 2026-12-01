@@ -30,3 +30,7 @@
 /summon bookofdragons:nightfury
 /effect give Dev minecraft:strength 555 99 true
 /summon bookofdragons:nightfury
+/dragonhybrids dump
+/dragonhybrids spawn bookofdragons:gronckle bookofdragons:hideous_zippleback
+/dragonhybrids spawn bookofdragons:nightmare_plush bookofdragons:hideous_zippleback
+/dragonhybrids spawn bookofdragons:monstrousnightmare bookofdragons:hideous_zippleback
