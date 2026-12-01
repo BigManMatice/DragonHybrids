@@ -1,26 +1,3 @@
-/dragonhybrids spawn
-/dragonhybrids spawn bookofdragons:night_fury bookofdragons:deadly_nadder
-/dragonhybrids spawn bookofdragons:
-/dragonhybrids spawn bookofdragons:night_fury bookofdragons:deadly_nadder 2
-/dragonhybrids dump
-/summon bookofdragons:deadlynadder
-/dragonhybrids dump
-/give Dev tame
-/give Dev bookofdragons:debug_tame_stick
-/summon bookofdragons:deadlynadder
-/dragonhybrids dump
-/dragonhybrids spawn bookofdragons:nightfury bookofdragons:deadlynadder
-/dragonhybrids dump
-/time set day
-/dragonhybrids spawn bookofdragons:deadlynadder bookofdragons:gronckle
-/dragonhybrids dump
-/dragonhybrids spawn bookofdragons:nightfury bookofdragons:monstrousnightmare
-/dragonhybrids spawn bookofdragons:gronckle bookofdragons:hideouszippleback
-/dragonhybrids spawn bookofdragons:gronckle bookofdragons:hideous_zippleback
-/dragonhybrids dump
-/dragonhybrids spawn bookofdragons:nightfury bookofdragons:deadlynadder
-/dragonhybrids dump
-/kill @e[type=bookofdragons:hideous_zippleback]
 /kill @e[type=bookofdragons:monstrousnightmare]
 /dragonhybrids spawn bookofdragons:gronckle bookofdragons:hideous_zippleback
 /dragonhybrids spawn bookofdragons:nightfury bookofdragons:monstrousnightmare
@@ -43,4 +20,31 @@
 /effect give Dev minecraft:strength 5555 255 true
 /dragonhybrids spawn bookofdragons:nightfury bookofdragons:monstrousnightmare 1 bookofdragons:monstrousnightmare bookofdragons:monstrousnightmare
 /dragonhybrids dump
+/time set day
+/dragonhybrids dump
+/gamerule keepInventory
+/gamerule keepInventory true
+/geneshuffle
+/geneshuffle Dev
+/kill @e
+/gamerule doMobSpawning false
+/dragonhybrids spawn bookofdragons:hobgobbler bookofdragons:deadlynadder
+/dragonhybrids spawn bookofdragons:nightfury bookofdragons:skrill
+/effect give Dev minecraft:strength infinite 255 true
+/dragonhybrids spawn bookofdragons:nightfury bookofdragons:skrill
+/dragonhybrids dump
+/kill @e[type= !#bookofdragons:dragons]
+/kill @e[type= #bookofdragons:dragons]
+/dragonhybrids spawn bookofdragons:nightfury bookofdragons:skrill
+/kill @e[type= #bookofdragons:dragons]
+/dragonhybrids spawn bookofdragons:nightfury bookofdragons:skrill
+/dragonhybrids dump
+/dragonhybrids spawn bookofdragons:nightfury bookofdragons:skrill
+/dragonhybrids dump
+/dragonhybrids spawn bookofdragons:nightfury bookofdragons:skrill
+/dragonhybrids dump
+/kill @e[type= #bookofdragons:dragons]
+/kill
+/kill @a
+/kill @e
 /time set day

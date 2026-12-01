@@ -133,8 +133,8 @@ key_key.bookofdragons.debug_toggle:key.keyboard.f4
 key_key.bookofdragons.roost_lines:key.keyboard.f6
 key_key.dragonbond.open_menu:key.keyboard.j
 key_key.dragonbond.read_dragon:key.keyboard.k
-soundCategory_master:0.018211920529801324
-soundCategory_music:1.0
+soundCategory_master:0.5110448572019868
+soundCategory_music:0.3292363556338029
 soundCategory_record:1.0
 soundCategory_weather:1.0
 soundCategory_block:1.0
