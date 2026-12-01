@@ -1,0 +1,151 @@
+package com.dragonhybrids.command;
+
+import com.dragonhybrids.data.HybridAttachments;
+import com.dragonhybrids.data.HybridData;
+import com.dragonhybrids.util.HybridHelper;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.dragonbond.data.DragonBondData;
+import net.dragonbond.gender.Genders;
+import net.magister.bookofdragons.entity.base.dragon.DragonBase;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Comparator;
+import java.util.List;
+
+public final class DragonHybridsCommand {
+    private DragonHybridsCommand() {}
+
+    public static void register(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
+        CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
+
+        dispatcher.register(Commands.literal("dragonhybrids")
+                .requires(src -> src.hasPermission(2))
+                .then(Commands.literal("dump")
+                        .executes(DragonHybridsCommand::dumpNearestDragon))
+                .then(Commands.literal("spawn")
+                        .then(Commands.argument("mother_species", ResourceLocationArgument.id())
+                                .then(Commands.argument("father_species", ResourceLocationArgument.id())
+                                        .executes(ctx -> spawnHybrid(
+                                                ctx,
+                                                ResourceLocationArgument.getId(ctx, "mother_species"),
+                                                ResourceLocationArgument.getId(ctx, "father_species"),
+                                                1
+                                        ))
+                                        .then(Commands.argument("generation", IntegerArgumentType.integer(1, 20))
+                                                .executes(ctx -> spawnHybrid(
+                                                        ctx,
+                                                        ResourceLocationArgument.getId(ctx, "mother_species"),
+                                                        ResourceLocationArgument.getId(ctx, "father_species"),
+                                                        IntegerArgumentType.getInteger(ctx, "generation")
+                                                )))))));
+    }
+
+    private static int dumpNearestDragon(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack source = ctx.getSource();
+        Vec3 pos = source.getPosition();
+        ServerLevel level = source.getLevel();
+
+        List<DragonBase> dragons = level.getEntitiesOfClass(
+                DragonBase.class,
+                AABB.ofSize(pos, 24.0D, 24.0D, 24.0D)
+        );
+
+        if (dragons.isEmpty()) {
+            source.sendFailure(Component.literal("No DragonBase entity found within 24 blocks."));
+            return 0;
+        }
+
+        DragonBase target = dragons.stream()
+                .min(Comparator.comparingDouble(d -> d.distanceToSqr(pos)))
+                .orElseThrow();
+
+        HybridData hybrid = target.getData(HybridAttachments.HYBRID_DATA);
+        String speciesKey = HybridHelper.getSpeciesKey(target);
+        String gender = String.valueOf(Genders.of(target));
+
+        MinecraftServer server = level.getServer();
+        var bond = DragonBondData.get(server).bond(target.getUUID());
+
+        source.sendSuccess(() -> Component.literal(
+                "=== DragonHybrids Dump ===\n" +
+                        "UUID: " + target.getUUID() + "\n" +
+                        "Species: " + speciesKey + "\n" +
+                        "Gender (DragonBond): " + gender + "\n" +
+                        "Bond Level: " + (bond != null ? bond.level : "N/A") +
+                        " | Breeding Enabled: " + (bond != null ? bond.breeding : "N/A") + "\n" +
+                        "Lineage: " + hybrid.displayLineage() + "\n" +
+                        "Scale Multiplier: " + String.format("%.3f", hybrid.scaleMultiplier()) + "\n" +
+                        "Blend Tint RGB: #" + String.format("%06X", hybrid.blendTintRgb())
+        ), false);
+
+        return 1;
+    }
+
+    private static int spawnHybrid(
+            CommandContext<CommandSourceStack> ctx,
+            ResourceLocation motherId,
+            ResourceLocation fatherId,
+            int generation
+    ) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        ServerLevel level = source.getLevel();
+
+        EntityType<?> motherType = BuiltInRegistries.ENTITY_TYPE.getOptional(motherId).orElse(null);
+        EntityType<?> fatherType = BuiltInRegistries.ENTITY_TYPE.getOptional(fatherId).orElse(null);
+
+        if (motherType == null || fatherType == null) {
+            source.sendFailure(Component.literal("Invalid entity type ID for mother or father species."));
+            return 0;
+        }
+
+        EntityType<?> chosenType = level.getRandom().nextDouble() < 0.5D ? motherType : fatherType;
+        Entity created = chosenType.spawn(
+                level,
+                null,
+                null,
+                net.minecraft.core.BlockPos.containing(source.getPosition()),
+                MobSpawnType.COMMAND,
+                true,
+                false
+        );
+
+        if (!(created instanceof DragonBase dragon)) {
+            if (created != null) {
+                created.discard();
+            }
+            source.sendFailure(Component.literal("Resolved species is not a Book of Dragons DragonBase entity: " + chosenType));
+            return 0;
+        }
+
+        String resolvedKey = BuiltInRegistries.ENTITY_TYPE.getKey(chosenType).toString();
+        HybridData data = HybridHelper.createHybridData(
+                motherId.toString(),
+                fatherId.toString(),
+                resolvedKey,
+                generation,
+                level.getRandom()
+        );
+        HybridHelper.applyHybridTraits(dragon, data);
+
+        source.sendSuccess(() -> Component.literal(
+                "Spawned hybrid dragon (" + data.displayLineage() + ") as " + resolvedKey
+        ), true);
+
+        return 1;
+    }
+}

@@ -1,0 +1,13 @@
+/dragonhybrids spawn
+/dragonhybrids spawn bookofdragons:night_fury bookofdragons:deadly_nadder
+/dragonhybrids spawn bookofdragons:
+/dragonhybrids spawn bookofdragons:night_fury bookofdragons:deadly_nadder 2
+/dragonhybrids dump
+/summon bookofdragons:deadlynadder
+/dragonhybrids dump
+/give Dev tame
+/give Dev bookofdragons:debug_tame_stick
+/summon bookofdragons:deadlynadder
+/dragonhybrids dump
+/dragonhybrids spawn bookofdragons:nightfury bookofdragons:deadlynadder
+/dragonhybrids dump

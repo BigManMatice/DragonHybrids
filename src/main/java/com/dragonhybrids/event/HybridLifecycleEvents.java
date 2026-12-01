@@ -1,0 +1,39 @@
+package com.dragonhybrids.event;
+
+import com.dragonhybrids.data.HybridAttachments;
+import com.dragonhybrids.data.HybridData;
+import com.dragonhybrids.network.HybridNetwork;
+import com.dragonhybrids.util.HybridHelper;
+import net.magister.bookofdragons.entity.base.dragon.DragonBase;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+
+public class HybridLifecycleEvents {
+
+    @SubscribeEvent
+    public void onEntityJoinLevel(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide()) {
+            return;
+        }
+        Entity entity = event.getEntity();
+        if (entity instanceof DragonBase dragon) {
+            HybridData data = dragon.getData(HybridAttachments.HYBRID_DATA);
+            if (data.isHybrid()) {
+                HybridHelper.applyHybridTraits(dragon, data);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getTarget() instanceof DragonBase dragon) {
+            HybridData data = dragon.getData(HybridAttachments.HYBRID_DATA);
+            if (data.isHybrid()) {
+                HybridNetwork.syncToPlayer(player, dragon, data);
+            }
+        }
+    }
+}

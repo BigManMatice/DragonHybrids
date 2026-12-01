@@ -1,0 +1,32 @@
+package com.dragonhybrids;
+
+import com.dragonhybrids.command.DragonHybridsCommand;
+import com.dragonhybrids.config.ModConfig;
+import com.dragonhybrids.data.HybridAttachments;
+import com.dragonhybrids.event.HybridLifecycleEvents;
+import com.dragonhybrids.network.HybridNetwork;
+import com.mojang.logging.LogUtils;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig.Type;
+import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
+
+@Mod(DragonHybridsMod.MOD_ID)
+public class DragonHybridsMod {
+    public static final String MOD_ID = "dragonhybrids";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public DragonHybridsMod(IEventBus modEventBus, ModContainer modContainer) {
+        modContainer.registerConfig(Type.COMMON, ModConfig.SPEC);
+
+        HybridAttachments.ATTACHMENT_TYPES.register(modEventBus);
+        modEventBus.addListener(HybridNetwork::registerPayloads);
+
+        NeoForge.EVENT_BUS.register(new HybridLifecycleEvents());
+        NeoForge.EVENT_BUS.addListener(DragonHybridsCommand::register);
+
+        LOGGER.info("DragonHybrids initialized for NeoForge 1.21.1 (DragonBond + Book of Dragons)");
+    }
+}

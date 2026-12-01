@@ -1,0 +1,65 @@
+{
+  "bookofdragons:class_collector": {
+    "criteria": {
+      "met_strike": "2026-12-01 15:22:38 +0100",
+      "met_tracker": "2026-12-01 15:20:41 +0100"
+    },
+    "done": false
+  },
+  "minecraft:husbandry/tame_an_animal": {
+    "criteria": {
+      "tamed_animal": "2026-12-01 15:21:45 +0100"
+    },
+    "done": true
+  },
+  "bookofdragons:we_have_dragons": {
+    "criteria": {
+      "met": "2026-12-01 15:20:41 +0100"
+    },
+    "done": true
+  },
+  "bookofdragons:true_bond": {
+    "criteria": {
+      "bonded_dragon": "2026-12-01 15:21:46 +0100"
+    },
+    "done": true
+  },
+  "minecraft:recipes/decorations/crafting_table": {
+    "criteria": {
+      "unlock_right_away": "2026-12-01 15:17:11 +0100"
+    },
+    "done": true
+  },
+  "bookofdragons:lightning_and_death": {
+    "criteria": {
+      "tamed_nightfury": "2026-12-01 15:22:43 +0100"
+    },
+    "done": true
+  },
+  "minecraft:adventure/adventuring_time": {
+    "criteria": {
+      "minecraft:plains": "2026-12-01 15:17:50 +0100"
+    },
+    "done": false
+  },
+  "bookofdragons:dragon_tamer": {
+    "criteria": {
+      "tamed_dragon": "2026-12-01 15:21:46 +0100"
+    },
+    "done": true
+  },
+  "bookofdragons:soul_of_a_dragon": {
+    "criteria": {
+      "tamed_nightfury": "2026-12-01 15:22:43 +0100",
+      "tamed_deadly_nadder": "2026-12-01 15:21:46 +0100"
+    },
+    "done": false
+  },
+  "bookofdragons:everything_we_know": {
+    "criteria": {
+      "fact": "2026-12-01 15:31:32 +0100"
+    },
+    "done": true
+  },
+  "DataVersion": 3955
+}

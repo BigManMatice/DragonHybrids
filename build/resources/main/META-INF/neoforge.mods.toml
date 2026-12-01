@@ -1,0 +1,41 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="dragonhybrids"
+version="1.0.0"
+displayName="DragonHybrids"
+authors="BigManMatice"
+description='''Cross-species dragon breeding and hybrid lineage addon for DragonBond and Book of Dragons on NeoForge 1.21.1.'''
+
+[[mixins]]
+config="dragonhybrids.mixins.json"
+
+[[dependencies.dragonhybrids]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.dragonhybrids]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1]"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.dragonhybrids]]
+    modId="dragonbond"
+    type="required"
+    versionRange="[0.1,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.dragonhybrids]]
+    modId="bookofdragons"
+    type="required"
+    versionRange="[0.1,)"
+    ordering="AFTER"
+    side="BOTH"
