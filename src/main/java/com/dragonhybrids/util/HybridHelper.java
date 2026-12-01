@@ -6,7 +6,15 @@ import com.dragonhybrids.data.HybridData;
 import com.dragonhybrids.network.HybridNetwork;
 import net.dragonbond.gender.Gender;
 import net.dragonbond.gender.Genders;
+import net.magister.bookofdragons.entity.ability.GasIgniteAbility;
+import net.magister.bookofdragons.entity.ability.LightningShieldAbility;
+import net.magister.bookofdragons.entity.ability.LightningStrikeAbility;
+import net.magister.bookofdragons.entity.ability.SelfImmolationAbility;
+import net.magister.bookofdragons.entity.ability.SpikeBarrageAbility;
+import net.magister.bookofdragons.entity.ability.StingAbility;
 import net.magister.bookofdragons.entity.base.dragon.DragonBase;
+import net.magister.liberanimalium.chassis.ability.FaunaAbility;
+import net.magister.liberanimalium.chassis.component.ranged.OmniAttackHandler;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -17,6 +25,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.awt.Color;
 import java.util.List;
@@ -39,16 +48,29 @@ public final class HybridHelper {
             ResourceLocation.fromNamespaceAndPath("dragonhybrids", "hybrid_scale");
 
     private static final Map<String, Integer> SPECIES_COLORS = Map.ofEntries(
-            Map.entry("nightfury", 0x6E7385),          // Slate Charcoal
-            Map.entry("deadlynadder", 0x6FA8A6),       // Muted Sea-Teal
-            Map.entry("monstrousnightmare", 0xB86B58), // Dusty Terracotta-Rust
-            Map.entry("gronckle", 0xA68D6A),           // Warm Sandstone-Ochre
-            Map.entry("hideouszippleback", 0x6E9674),  // Moss Sage-Green
-            Map.entry("skrill", 0x6C89A8),             // Storm Slate-Blue
-            Map.entry("whisperingdeath", 0x9E686E),    //Muted Clay-Crimson
-            Map.entry("speedstinger", 0x739E8C),       // Lichen Teal-Green
-            Map.entry("terribleterror", 0xB58267),     // Soft Russet-Tan
-            Map.entry("hobgobbler", 0x8B759C)          // Dusty Heather-Mauve
+            Map.entry("nightfury", 0x6E7385),
+            Map.entry("deadlynadder", 0x6FA8A6),
+            Map.entry("monstrousnightmare", 0xB86B58),
+            Map.entry("gronckle", 0xA68D6A),
+            Map.entry("hideouszippleback", 0x6E9674),
+            Map.entry("skrill", 0x6C89A8),
+            Map.entry("whisperingdeath", 0x9E686E),
+            Map.entry("speedstinger", 0x739E8C),
+            Map.entry("terribleterror", 0xB58267),
+            Map.entry("hobgobbler", 0x8B759C)
+    );
+
+    private static final Map<String, ResourceLocation> SPECIES_BREATH_ATTACKS = Map.ofEntries(
+            Map.entry("nightfury", ResourceLocation.fromNamespaceAndPath("bookofdragons", "fury_bolt")),
+            Map.entry("deadlynadder", ResourceLocation.fromNamespaceAndPath("bookofdragons", "precise_beam")),
+            Map.entry("monstrousnightmare", ResourceLocation.fromNamespaceAndPath("bookofdragons", "standard_flame")),
+            Map.entry("gronckle", ResourceLocation.fromNamespaceAndPath("bookofdragons", "magmaball")),
+            Map.entry("hideouszippleback", ResourceLocation.fromNamespaceAndPath("bookofdragons", "gas_breath")),
+            Map.entry("skrill", ResourceLocation.fromNamespaceAndPath("bookofdragons", "lightning_beam")),
+            Map.entry("whisperingdeath", ResourceLocation.fromNamespaceAndPath("bookofdragons", "whispering_fire")),
+            Map.entry("speedstinger", ResourceLocation.fromNamespaceAndPath("bookofdragons", "melee_only")),
+            Map.entry("terribleterror", ResourceLocation.fromNamespaceAndPath("bookofdragons", "terror_flame")),
+            Map.entry("hobgobbler", ResourceLocation.fromNamespaceAndPath("bookofdragons", "flaming_drool"))
     );
 
     private HybridHelper() {}
@@ -71,7 +93,6 @@ public final class HybridHelper {
                 return false;
             }
         }
-        // Require opposite genders using DragonBond's native Genders helper
         return Genders.opposite(a, b);
     }
 
@@ -82,7 +103,6 @@ public final class HybridHelper {
         if (a.getType() != b.getType()) {
             return true;
         }
-        // Also treat as hybrid cross if either parent already carries a different hybrid lineage
         HybridData dataA = a.getData(HybridAttachments.HYBRID_DATA);
         HybridData dataB = b.getData(HybridAttachments.HYBRID_DATA);
         return dataA.isHybrid() || dataB.isHybrid();
@@ -113,9 +133,29 @@ public final class HybridHelper {
         return mother == a ? b : a;
     }
 
+    public static double getGeneWeight(String speciesKey) {
+        String normalized = HybridData.rawPath(speciesKey).replace("_", "");
+        ModConfigSpec.DoubleValue configured = ModConfig.SPECIES_GENE_WEIGHTS.get(normalized);
+        double base = configured != null ? configured.get() : 1.0D;
+        double exp = ModConfig.GENE_DOMINANCE_EXPONENT.get();
+        return Math.pow(Math.max(0.01D, base), exp);
+    }
+
+    public static String rollWeightedSpecies(String motherKey, String fatherKey, RandomSource random, boolean applyMotherBias) {
+        double wMother = getGeneWeight(motherKey) * (applyMotherBias ? ModConfig.MOTHER_SPECIES_BIAS.get() : 1.0D);
+        double wFather = getGeneWeight(fatherKey);
+        double total = wMother + wFather;
+        if (total <= 0.0D) {
+            return random.nextBoolean() ? motherKey : fatherKey;
+        }
+        return (random.nextDouble() * total) < wMother ? motherKey : fatherKey;
+    }
+
     public static EntityType<?> chooseOffspringType(DragonBase mother, DragonBase father, RandomSource random) {
-        double motherWeight = ModConfig.MOTHER_SPECIES_WEIGHT.get();
-        return random.nextDouble() < motherWeight ? mother.getType() : father.getType();
+        String motherKey = getSpeciesKey(mother);
+        String fatherKey = getSpeciesKey(father);
+        String chosenKey = rollWeightedSpecies(motherKey, fatherKey, random, true);
+        return chosenKey.equals(motherKey) ? mother.getType() : father.getType();
     }
 
     public static int computeNextGeneration(DragonBase mother, DragonBase father) {
@@ -133,11 +173,80 @@ public final class HybridHelper {
         eggTag.put(NBT_HYBRID_ROOT, hybridTag);
     }
 
-    public static HybridData createHybridData(String motherSpecies, String fatherSpecies, String resolvedSpecies, int generation, RandomSource random) {
+    public static HybridData createHybridData(
+            String motherSpecies,
+            String fatherSpecies,
+            String resolvedSpecies,
+            int generation,
+            RandomSource random
+    ) {
+        return createHybridData(motherSpecies, fatherSpecies, resolvedSpecies, null, null, generation, random);
+    }
+
+    public static HybridData createHybridData(
+            String motherSpecies,
+            String fatherSpecies,
+            String resolvedSpecies,
+            String forcedBreathSpecies,
+            String forcedAbilitySpecies,
+            int generation,
+            RandomSource random
+    ) {
+        String breathSpecies = (forcedBreathSpecies != null && !forcedBreathSpecies.isEmpty())
+                ? forcedBreathSpecies
+                : rollWeightedSpecies(motherSpecies, fatherSpecies, random, false);
+
+        String abilitySpecies = (forcedAbilitySpecies != null && !forcedAbilitySpecies.isEmpty())
+                ? forcedAbilitySpecies
+                : rollWeightedSpecies(motherSpecies, fatherSpecies, random, false);
+
         double variance = ModConfig.HYBRID_SCALE_VARIANCE.get();
         float scale = 1.0f + (float) ((random.nextDouble() * 2.0 - 1.0) * variance);
         int rgb = computeBlendTint(motherSpecies, fatherSpecies, random);
-        return new HybridData(true, motherSpecies, fatherSpecies, resolvedSpecies, generation, scale, rgb);
+
+        return new HybridData(
+                true,
+                motherSpecies,
+                fatherSpecies,
+                resolvedSpecies,
+                breathSpecies,
+                abilitySpecies,
+                generation,
+                scale,
+                rgb,
+                HybridData.VISUAL_NONE
+        );
+    }
+
+    public static ResourceLocation getBreathAttackId(String speciesKey) {
+        String normalized = HybridData.rawPath(speciesKey).replace("_", "");
+        return SPECIES_BREATH_ATTACKS.get(normalized);
+    }
+
+    public static FaunaAbility createAbilityForSpecies(String speciesKey) {
+        String normalized = HybridData.rawPath(speciesKey).replace("_", "");
+        return switch (normalized) {
+            case "nightfury" -> new LightningStrikeAbility();
+            case "deadlynadder" -> new SpikeBarrageAbility();
+            case "monstrousnightmare" -> new SelfImmolationAbility();
+            case "hideouszippleback" -> new GasIgniteAbility();
+            case "skrill" -> new LightningShieldAbility();
+            case "speedstinger" -> new StingAbility();
+            default -> null;
+        };
+    }
+
+    public static String describeAbilityForSpecies(String speciesKey) {
+        String normalized = HybridData.rawPath(speciesKey).replace("_", "");
+        return switch (normalized) {
+            case "nightfury" -> "Lightning Strike (Cloak & Bolt)";
+            case "deadlynadder" -> "Spike Barrage";
+            case "monstrousnightmare" -> "Self-Immolation (Fire Coat)";
+            case "hideouszippleback" -> "Gas Ignite";
+            case "skrill" -> "Lightning Shield";
+            case "speedstinger" -> "Paralytic Sting";
+            default -> "None (Passive / Melee)";
+        };
     }
 
     public static int speciesColor(String speciesKey) {
@@ -155,13 +264,11 @@ public final class HybridHelper {
         int c1 = speciesColor(motherKey);
         int c2 = speciesColor(fatherKey);
 
-        // Natural 45%–65% pigment blend between both parents
         float mix = 0.45f + random.nextFloat() * 0.20f;
         int r = Math.round(((c1 >> 16) & 0xFF) * (1.0f - mix) + ((c2 >> 16) & 0xFF) * mix);
         int g = Math.round(((c1 >> 8) & 0xFF) * (1.0f - mix) + ((c2 >> 8) & 0xFF) * mix);
         int b = Math.round((c1 & 0xFF) * (1.0f - mix) + (c2 & 0xFF) * mix);
 
-        // Keep saturation low (0.22–0.38) so native scale shading & markings stay crisp
         float[] hsb = Color.RGBtoHSB(
                 Math.min(255, Math.max(0, r)),
                 Math.min(255, Math.max(0, g)),
@@ -171,6 +278,44 @@ public final class HybridHelper {
         float sat = Math.min(0.38f, Math.max(0.22f, hsb[1]));
         float bri = Math.min(0.92f, Math.max(0.76f, hsb[2]));
         return Color.HSBtoRGB(hsb[0], sat, bri) & 0xFFFFFF;
+    }
+
+    public static void applyInheritedBreathAndAbility(DragonBase dragon, HybridData data) {
+        if (dragon == null || !data.isHybrid()) {
+            return;
+        }
+
+        // 1. Apply inherited ranged breath attack to OmniAttackHandler
+        String breathSource = data.effectiveBreathSpecies();
+        ResourceLocation targetAttackId = getBreathAttackId(breathSource);
+        if (targetAttackId != null && dragon.componentRegistry != null) {
+            OmniAttackHandler rangedHandler = dragon.componentRegistry.get(OmniAttackHandler.class);
+            if (rangedHandler != null) {
+                boolean changed = !targetAttackId.equals(rangedHandler.getAttackId());
+                if (changed) {
+                    rangedHandler.setAttackId(targetAttackId);
+                }
+                rangedHandler.onAttach(dragon);
+                if (changed && rangedHandler.isStream() && rangedHandler.getCurrentFuel() <= 0) {
+                    int maxFuel = rangedHandler.fuelTicksRemaining();
+                    if (maxFuel > 0 && maxFuel < Integer.MAX_VALUE) {
+                        rangedHandler.setCurrentFuel(maxFuel);
+                    }
+                }
+            }
+        }
+
+        // 2. Apply inherited special ability if it differs from the dragon's current ability class
+        String abilitySource = data.effectiveAbilitySpecies();
+        FaunaAbility desiredAbility = createAbilityForSpecies(abilitySource);
+        FaunaAbility currentAbility = dragon.getSecondaryAbility();
+
+        boolean alreadyMatches = (desiredAbility == null && currentAbility == null)
+                || (desiredAbility != null && currentAbility != null && desiredAbility.getClass() == currentAbility.getClass());
+
+        if (!alreadyMatches) {
+            dragon.setSecondaryAbility(desiredAbility);
+        }
     }
 
     public static void applyHybridTraits(DragonBase dragon, HybridData data) {
@@ -191,6 +336,8 @@ public final class HybridHelper {
         if (Math.abs(scaleDelta) > 0.001D) {
             applyOrReplaceModifier(dragon.getAttribute(Attributes.SCALE), HYBRID_SCALE_MOD, scaleDelta, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         }
+
+        applyInheritedBreathAndAbility(dragon, data);
 
         if (!dragon.hasCustomName()) {
             dragon.setCustomName(Component.literal(data.hybridSpeciesName()));

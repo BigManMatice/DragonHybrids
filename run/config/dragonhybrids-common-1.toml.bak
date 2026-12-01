@@ -1,0 +1,70 @@
+[breeding]
+	#Allow cross-species breeding between different Book of Dragons species via DragonBond.
+	enableCrossBreeding = true
+	#Allow dragons that are already hybrids to produce second-generation hybrids.
+	allowHybridOffspringToBreed = true
+	#List of entity IDs (e.g. 'bookofdragons:some_dragon') excluded from cross-species breeding.
+	blacklistedSpecies = []
+	#Multiplier applied to the mother's gene weight when rolling body build (1.0 = unbiased, >1.0 favors mother, <1.0 favors father).
+	# Default: 1.05
+	# Range: 0.1 ~ 10.0
+	motherSpeciesBias = 1.05
+	#Exponent applied to species gene strength weights when rolling body, breath, and special moves (1.0 = linear ratio, >1.0 = stronger dominance).
+	# Default: 1.25
+	# Range: 0.0 ~ 5.0
+	geneDominanceExponent = 1.25
+
+[traits_and_visuals]
+	#Multiplicative hybrid vigor bonus applied to blended Max Health, Attack Damage, and Armor (e.g., 0.08 = +8%).
+	# Default: 0.08
+	# Range: -0.5 ~ 1.0
+	hybridStatBonus = 0.08
+	#Max random scale variance (+/-) applied on top of blended parent scale.
+	# Default: 0.06
+	# Range: 0.0 ~ 0.35
+	hybridScaleVariance = 0.06
+	#Apply subtle RGB tint blending on client render when parent species differ.
+	enableTintBlending = true
+
+[gene_dominance_weights]
+	#Relative gene strength for each dragon species. Higher values give a higher probability of passing down body build, fire breath, and special abilities.
+	#Night Fury gene strength (Strike Class apex dominance)
+	# Default: 1.45
+	# Range: 0.05 ~ 20.0
+	nightfury = 1.45
+	#Skrill gene strength (Strike Class storm dominance)
+	# Default: 1.35
+	# Range: 0.05 ~ 20.0
+	skrill = 1.35
+	#Monstrous Nightmare gene strength (Stoker Class alpha dominance)
+	# Default: 1.25
+	# Range: 0.05 ~ 20.0
+	monstrousnightmare = 1.25
+	#Hideous Zippleback gene strength (Mystery Class)
+	# Default: 1.15
+	# Range: 0.05 ~ 20.0
+	hideouszippleback = 1.15
+	#Whispering Death gene strength (Boulder Class)
+	# Default: 1.15
+	# Range: 0.05 ~ 20.0
+	whisperingdeath = 1.15
+	#Deadly Nadder gene strength (Tracker Class baseline)
+	# Default: 1.0
+	# Range: 0.05 ~ 20.0
+	deadlynadder = 1.0
+	#Gronckle gene strength (Boulder Class)
+	# Default: 0.95
+	# Range: 0.05 ~ 20.0
+	gronckle = 0.95
+	#Speed Stinger gene strength (Sharp Class)
+	# Default: 0.85
+	# Range: 0.05 ~ 20.0
+	speedstinger = 0.85
+	#Terrible Terror gene strength (recessive small-frame genes)
+	# Default: 0.65
+	# Range: 0.05 ~ 20.0
+	terribleterror = 0.65
+	#Hobgobbler gene strength (recessive small-frame genes)
+	# Default: 0.6
+	# Range: 0.05 ~ 20.0
+	hobgobbler = 0.6

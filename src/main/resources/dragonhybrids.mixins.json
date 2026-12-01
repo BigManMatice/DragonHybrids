@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BreedingMixin",
+    "DragonBaseTickMixin",
     "DragonEggMixin",
     "EntityTypeNameMixin"
   ],

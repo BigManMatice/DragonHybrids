@@ -5,12 +5,14 @@ import com.dragonhybrids.data.HybridData;
 import com.dragonhybrids.util.HybridHelper;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.dragonbond.data.DragonBondData;
 import net.dragonbond.gender.Genders;
 import net.magister.bookofdragons.entity.base.dragon.DragonBase;
+import net.magister.liberanimalium.chassis.component.ranged.OmniAttackHandler;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -44,28 +46,67 @@ public final class DragonHybridsCommand {
     public static void register(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
 
-        dispatcher.register(Commands.literal("dragonhybrids")
+        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("dragonhybrids")
                 .requires(src -> src.hasPermission(2))
                 .then(Commands.literal("dump")
                         .executes(DragonHybridsCommand::dumpNearestDragon))
-                .then(Commands.literal("spawn")
-                        .then(Commands.argument("mother_species", ResourceLocationArgument.id())
-                                .suggests(DRAGON_SPECIES_SUGGESTIONS)
-                                .then(Commands.argument("father_species", ResourceLocationArgument.id())
-                                        .suggests(DRAGON_SPECIES_SUGGESTIONS)
-                                        .executes(ctx -> spawnHybrid(
-                                                ctx,
-                                                ResourceLocationArgument.getId(ctx, "mother_species"),
-                                                ResourceLocationArgument.getId(ctx, "father_species"),
-                                                1
-                                        ))
-                                        .then(Commands.argument("generation", IntegerArgumentType.integer(1, 20))
-                                                .executes(ctx -> spawnHybrid(
-                                                        ctx,
-                                                        ResourceLocationArgument.getId(ctx, "mother_species"),
-                                                        ResourceLocationArgument.getId(ctx, "father_species"),
-                                                        IntegerArgumentType.getInteger(ctx, "generation")
-                                                )))))));
+                .then(buildSpawnCommand());
+
+        dispatcher.register(root);
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> buildSpawnCommand() {
+        var abilityArg = Commands.argument("ability_parent", ResourceLocationArgument.id())
+                .suggests(DRAGON_SPECIES_SUGGESTIONS)
+                .executes(ctx -> spawnHybrid(
+                        ctx,
+                        ResourceLocationArgument.getId(ctx, "mother_species"),
+                        ResourceLocationArgument.getId(ctx, "father_species"),
+                        IntegerArgumentType.getInteger(ctx, "generation"),
+                        ResourceLocationArgument.getId(ctx, "breath_parent"),
+                        ResourceLocationArgument.getId(ctx, "ability_parent")
+                ));
+
+        var breathArg = Commands.argument("breath_parent", ResourceLocationArgument.id())
+                .suggests(DRAGON_SPECIES_SUGGESTIONS)
+                .executes(ctx -> spawnHybrid(
+                        ctx,
+                        ResourceLocationArgument.getId(ctx, "mother_species"),
+                        ResourceLocationArgument.getId(ctx, "father_species"),
+                        IntegerArgumentType.getInteger(ctx, "generation"),
+                        ResourceLocationArgument.getId(ctx, "breath_parent"),
+                        null
+                ))
+                .then(abilityArg);
+
+        var generationArg = Commands.argument("generation", IntegerArgumentType.integer(1, 20))
+                .executes(ctx -> spawnHybrid(
+                        ctx,
+                        ResourceLocationArgument.getId(ctx, "mother_species"),
+                        ResourceLocationArgument.getId(ctx, "father_species"),
+                        IntegerArgumentType.getInteger(ctx, "generation"),
+                        null,
+                        null
+                ))
+                .then(breathArg);
+
+        var fatherArg = Commands.argument("father_species", ResourceLocationArgument.id())
+                .suggests(DRAGON_SPECIES_SUGGESTIONS)
+                .executes(ctx -> spawnHybrid(
+                        ctx,
+                        ResourceLocationArgument.getId(ctx, "mother_species"),
+                        ResourceLocationArgument.getId(ctx, "father_species"),
+                        1,
+                        null,
+                        null
+                ))
+                .then(generationArg);
+
+        var motherArg = Commands.argument("mother_species", ResourceLocationArgument.id())
+                .suggests(DRAGON_SPECIES_SUGGESTIONS)
+                .then(fatherArg);
+
+        return Commands.literal("spawn").then(motherArg);
     }
 
     private static int dumpNearestDragon(CommandContext<CommandSourceStack> ctx) {
@@ -94,17 +135,34 @@ public final class DragonHybridsCommand {
         MinecraftServer server = level.getServer();
         var bond = DragonBondData.get(server).bond(target.getUUID());
 
+        OmniAttackHandler ranged = target.componentRegistry != null
+                ? target.componentRegistry.get(OmniAttackHandler.class)
+                : null;
+        String liveAttackId = (ranged != null && ranged.getAttackId() != null)
+                ? ranged.getAttackId().toString()
+                : String.valueOf(HybridHelper.getBreathAttackId(speciesKey));
+
+        String liveAbilityName = target.getSecondaryAbility() != null
+                ? target.getSecondaryAbility().getClass().getSimpleName() + " (" + target.getSecondaryAbility().getId() + ")"
+                : "None";
+
+        String breathParent = hybrid.isHybrid() ? hybrid.effectiveBreathSpecies() : speciesKey;
+        String abilityParent = hybrid.isHybrid() ? hybrid.effectiveAbilitySpecies() : speciesKey;
+
         source.sendSuccess(() -> Component.literal(
                 "=== DragonHybrids Dump ===\n" +
                         "UUID: " + target.getUUID() + "\n" +
-                        "Base Species: " + speciesKey + "\n" +
                         "Hybrid Species: " + hybrid.hybridSpeciesName() + "\n" +
-                        "Gender (DragonBond): " + gender + "\n" +
-                        "Bond Level: " + (bond != null ? bond.level : "N/A") +
-                        " | Breeding Enabled: " + (bond != null ? bond.breeding : "N/A") + "\n" +
                         "Lineage: " + hybrid.displayLineage() + "\n" +
-                        "Scale Multiplier: " + String.format("%.3f", hybrid.scaleMultiplier()) + "\n" +
-                        "Blend Tint RGB: #" + String.format("%06X", hybrid.blendTintRgb())
+                        "Body Build: " + speciesKey + " (Gene Weight: " + String.format("%.2f", HybridHelper.getGeneWeight(speciesKey)) + ")\n" +
+                        "Breath Gene: " + HybridData.shortName(breathParent) + " -> " + liveAttackId + "\n" +
+                        "Special Move Gene: " + HybridData.shortName(abilityParent) + " -> " + liveAbilityName + "\n" +
+                        "Gender (DragonBond): " + gender +
+                        " | Bond Level: " + (bond != null ? bond.level : "N/A") +
+                        " | Breeding: " + (bond != null ? bond.breeding : "N/A") + "\n" +
+                        "Scale: " + String.format("%.3f", hybrid.scaleMultiplier()) +
+                        " | Tint: #" + String.format("%06X", hybrid.blendTintRgb()) +
+                        " | Visual Aura: " + hybrid.activeVisualState()
         ), false);
 
         return 1;
@@ -114,7 +172,9 @@ public final class DragonHybridsCommand {
             CommandContext<CommandSourceStack> ctx,
             ResourceLocation motherId,
             ResourceLocation fatherId,
-            int generation
+            int generation,
+            ResourceLocation forcedBreathId,
+            ResourceLocation forcedAbilityId
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerLevel level = source.getLevel();
@@ -127,7 +187,14 @@ public final class DragonHybridsCommand {
             return 0;
         }
 
-        EntityType<?> chosenType = level.getRandom().nextDouble() < 0.5D ? motherType : fatherType;
+        String chosenKey = HybridHelper.rollWeightedSpecies(
+                motherId.toString(),
+                fatherId.toString(),
+                level.getRandom(),
+                true
+        );
+        EntityType<?> chosenType = chosenKey.equals(motherId.toString()) ? motherType : fatherType;
+
         Entity created = chosenType.spawn(
                 level,
                 null,
@@ -151,13 +218,18 @@ public final class DragonHybridsCommand {
                 motherId.toString(),
                 fatherId.toString(),
                 resolvedKey,
+                forcedBreathId != null ? forcedBreathId.toString() : null,
+                forcedAbilityId != null ? forcedAbilityId.toString() : null,
                 generation,
                 level.getRandom()
         );
         HybridHelper.applyHybridTraits(dragon, data);
 
         source.sendSuccess(() -> Component.literal(
-                "Spawned " + data.hybridSpeciesName() + " (" + data.displayLineage() + ") as " + resolvedKey
+                "Spawned " + data.hybridSpeciesName() + " (" + data.displayLineage() + ")\n" +
+                        "  Body: " + HybridData.shortName(resolvedKey) +
+                        " | Breath: " + HybridData.shortName(data.effectiveBreathSpecies()) +
+                        " | Special Move: " + HybridHelper.describeAbilityForSpecies(data.effectiveAbilitySpecies())
         ), true);
 
         return 1;

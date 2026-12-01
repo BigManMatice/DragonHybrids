@@ -12,11 +12,18 @@ public record HybridData(
         String motherSpecies,
         String fatherSpecies,
         String resolvedSpecies,
+        String breathSpecies,
+        String abilitySpecies,
         int generation,
         float scaleMultiplier,
-        int blendTintRgb
+        int blendTintRgb,
+        int activeVisualState
 ) {
-    public static final HybridData NONE = new HybridData(false, "", "", "", 0, 1.0f, 0xFFFFFF);
+    public static final int VISUAL_NONE = 0;
+    public static final int VISUAL_IMMOLATION = 1;
+    public static final int VISUAL_LIGHTNING_SHIELD = 2;
+
+    public static final HybridData NONE = new HybridData(false, "", "", "", "", "", 0, 1.0f, 0xFFFFFF, VISUAL_NONE);
 
     private static final Map<String, String> PORTMANTEAUS = Map.ofEntries(
             // Night Fury mother
@@ -135,9 +142,12 @@ public record HybridData(
             Codec.STRING.fieldOf("mother_species").forGetter(HybridData::motherSpecies),
             Codec.STRING.fieldOf("father_species").forGetter(HybridData::fatherSpecies),
             Codec.STRING.fieldOf("resolved_species").forGetter(HybridData::resolvedSpecies),
+            Codec.STRING.optionalFieldOf("breath_species", "").forGetter(HybridData::breathSpecies),
+            Codec.STRING.optionalFieldOf("ability_species", "").forGetter(HybridData::abilitySpecies),
             Codec.INT.fieldOf("generation").forGetter(HybridData::generation),
             Codec.FLOAT.fieldOf("scale_multiplier").forGetter(HybridData::scaleMultiplier),
-            Codec.INT.fieldOf("blend_tint_rgb").forGetter(HybridData::blendTintRgb)
+            Codec.INT.fieldOf("blend_tint_rgb").forGetter(HybridData::blendTintRgb),
+            Codec.INT.optionalFieldOf("active_visual_state", VISUAL_NONE).forGetter(HybridData::activeVisualState)
     ).apply(instance, HybridData::new));
 
     public static final StreamCodec<FriendlyByteBuf, HybridData> STREAM_CODEC = StreamCodec.of(
@@ -146,20 +156,49 @@ public record HybridData(
                 buf.writeUtf(data.motherSpecies());
                 buf.writeUtf(data.fatherSpecies());
                 buf.writeUtf(data.resolvedSpecies());
+                buf.writeUtf(data.breathSpecies());
+                buf.writeUtf(data.abilitySpecies());
                 buf.writeVarInt(data.generation());
                 buf.writeFloat(data.scaleMultiplier());
                 buf.writeInt(data.blendTintRgb());
+                buf.writeVarInt(data.activeVisualState());
             },
             buf -> new HybridData(
                     buf.readBoolean(),
                     buf.readUtf(),
                     buf.readUtf(),
                     buf.readUtf(),
+                    buf.readUtf(),
+                    buf.readUtf(),
                     buf.readVarInt(),
                     buf.readFloat(),
-                    buf.readInt()
+                    buf.readInt(),
+                    buf.readVarInt()
             )
     );
+
+    public HybridData withActiveVisualState(int newVisualState) {
+        return new HybridData(
+                isHybrid,
+                motherSpecies,
+                fatherSpecies,
+                resolvedSpecies,
+                breathSpecies,
+                abilitySpecies,
+                generation,
+                scaleMultiplier,
+                blendTintRgb,
+                newVisualState
+        );
+    }
+
+    public String effectiveBreathSpecies() {
+        return (breathSpecies != null && !breathSpecies.isEmpty()) ? breathSpecies : resolvedSpecies;
+    }
+
+    public String effectiveAbilitySpecies() {
+        return (abilitySpecies != null && !abilitySpecies.isEmpty()) ? abilitySpecies : resolvedSpecies;
+    }
 
     public String hybridSpeciesName() {
         if (!isHybrid) {
@@ -186,7 +225,6 @@ public record HybridData(
             return mapped;
         }
 
-        // Dynamic fallback for any unlisted/custom species
         String mClean = mPath.replace("_", "");
         String fClean = fPath.replace("_", "");
         int mCut = Math.max(3, (int) Math.ceil(mClean.length() * 0.55));

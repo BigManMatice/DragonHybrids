@@ -1,0 +1,86 @@
+package com.dragonhybrids.mixin;
+
+import com.dragonhybrids.data.HybridAttachments;
+import com.dragonhybrids.data.HybridData;
+import com.dragonhybrids.network.HybridNetwork;
+import com.dragonhybrids.util.HybridHelper;
+import net.magister.bookofdragons.entity.ability.LightningShieldAbility;
+import net.magister.bookofdragons.entity.ability.SelfImmolationAbility;
+import net.magister.bookofdragons.entity.base.dragon.DragonBase;
+import net.magister.bookofdragons.entity.custom.dragon.SkrillEntity;
+import net.magister.liberanimalium.chassis.ability.FaunaAbility;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(value = DragonBase.class, remap = false)
+public abstract class DragonBaseTickMixin {
+
+    @Inject(method = "tickHost", at = @At("TAIL"))
+    private void dragonhybrids$tickHybridAbilitiesAndVisuals(CallbackInfo ci) {
+        DragonBase self = (DragonBase) (Object) this;
+        HybridData data = self.getData(HybridAttachments.HYBRID_DATA);
+        if (!data.isHybrid()) {
+            return;
+        }
+
+        Level level = self.level();
+        if (!level.isClientSide()) {
+            if (self.tickCount <= 5 || self.tickCount % 40 == 0) {
+                HybridHelper.applyInheritedBreathAndAbility(self, data);
+            }
+
+            FaunaAbility ability = self.getSecondaryAbility();
+
+            // Auto-deactivate Self-Immolation if dragon is incapacitated or dismounted without a combat target
+            if (ability instanceof SelfImmolationAbility && ability.isActive()) {
+                boolean noRiderOrTarget = self.getControllingPassenger() == null && self.engagedTarget() == null;
+                if (self.isIncapacitated() || noRiderOrTarget) {
+                    ability.onDeactivate(self);
+                }
+            }
+
+            int desiredVisual = HybridData.VISUAL_NONE;
+            if (ability != null && ability.isActive()) {
+                if (ability instanceof SelfImmolationAbility) {
+                    desiredVisual = HybridData.VISUAL_IMMOLATION;
+                } else if (ability instanceof LightningShieldAbility) {
+                    desiredVisual = HybridData.VISUAL_LIGHTNING_SHIELD;
+                }
+            }
+
+            if (data.activeVisualState() != desiredVisual) {
+                HybridData updated = data.withActiveVisualState(desiredVisual);
+                self.setData(HybridAttachments.HYBRID_DATA, updated);
+                HybridNetwork.syncToTracking(self, updated);
+            }
+        } else {
+            if (self.tickCount <= 5 || self.tickCount % 40 == 0) {
+                HybridHelper.applyInheritedBreathAndAbility(self, data);
+            }
+
+            if (data.activeVisualState() == HybridData.VISUAL_LIGHTNING_SHIELD && !(self instanceof SkrillEntity)) {
+                spawnAuraParticles(self, level, ParticleTypes.ELECTRIC_SPARK, 5);
+            }
+        }
+    }
+
+    private static void spawnAuraParticles(DragonBase dragon, Level level, ParticleOptions particle, int count) {
+        RandomSource rand = level.getRandom();
+        double halfW = dragon.getBbWidth() * 0.55D;
+        double height = dragon.getBbHeight();
+
+        for (int i = 0; i < count; i++) {
+            double px = dragon.getX() + (rand.nextDouble() * 2.0D - 1.0D) * halfW;
+            double py = dragon.getY() + rand.nextDouble() * height;
+            double pz = dragon.getZ() + (rand.nextDouble() * 2.0D - 1.0D) * halfW;
+            double vy = 0.02D + rand.nextDouble() * 0.04D;
+            level.addParticle(particle, px, py, pz, 0.0D, vy, 0.0D);
+        }
+    }
+}

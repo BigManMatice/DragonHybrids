@@ -34,3 +34,13 @@
 /dragonhybrids spawn bookofdragons:gronckle bookofdragons:hideous_zippleback
 /dragonhybrids spawn bookofdragons:nightmare_plush bookofdragons:hideous_zippleback
 /dragonhybrids spawn bookofdragons:monstrousnightmare bookofdragons:hideous_zippleback
+/kill @e
+/dragonhybrids spawn bookofdragons:nightfury bookofdragons:monstrousnightmare 1 bookofdragons:monstrousnightmare bookofdragons:monstrousnightmare
+/give Dev minecraft:debug_tame_stick
+/give Dev bookofdragons:debug_tame_stick
+/dragonhybrids dump
+/weather clear
+/effect give Dev minecraft:strength 5555 255 true
+/dragonhybrids spawn bookofdragons:nightfury bookofdragons:monstrousnightmare 1 bookofdragons:monstrousnightmare bookofdragons:monstrousnightmare
+/dragonhybrids dump
+/time set day

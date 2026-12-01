@@ -2,6 +2,9 @@ package com.dragonhybrids.network;
 
 import com.dragonhybrids.data.HybridAttachments;
 import com.dragonhybrids.data.HybridData;
+import com.dragonhybrids.util.HybridHelper;
+import net.magister.bookofdragons.entity.base.dragon.DragonBase;
+import net.magister.liberanimalium.chassis.ability.FaunaAbility;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -27,6 +30,15 @@ public final class HybridNetwork {
                 Entity entity = context.player().level().getEntity(payload.entityId());
                 if (entity != null) {
                     entity.setData(HybridAttachments.HYBRID_DATA, payload.data());
+                    if (entity instanceof DragonBase dragon && payload.data().isHybrid()) {
+                        HybridHelper.applyInheritedBreathAndAbility(dragon, payload.data());
+                        if (payload.data().activeVisualState() == HybridData.VISUAL_NONE) {
+                            FaunaAbility ability = dragon.getSecondaryAbility();
+                            if (ability != null && ability.isActive()) {
+                                ability.onDeactivate(dragon);
+                            }
+                        }
+                    }
                 }
             }
         });

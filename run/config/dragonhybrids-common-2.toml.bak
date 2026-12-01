@@ -1,0 +1,23 @@
+[breeding]
+	#Allow cross-species breeding between different Book of Dragons species via DragonBond.
+	enableCrossBreeding = true
+	#Allow dragons that are already hybrids to produce second-generation hybrids.
+	allowHybridOffspringToBreed = true
+	#Probability (0.0 to 1.0) that the hybrid egg inherits the mother's base EntityType/species.
+	# Default: 0.5
+	# Range: 0.0 ~ 1.0
+	motherSpeciesWeight = 0.5
+	#List of entity IDs (e.g. 'bookofdragons:some_dragon') excluded from cross-species breeding.
+	blacklistedSpecies = []
+
+[traits_and_visuals]
+	#Multiplicative hybrid vigor bonus applied to blended Max Health, Attack Damage, and Armor (e.g., 0.08 = +8%).
+	# Default: 0.08
+	# Range: -0.5 ~ 1.0
+	hybridStatBonus = 0.08
+	#Max random scale variance (+/-) applied on top of blended parent scale.
+	# Default: 0.06
+	# Range: 0.0 ~ 0.35
+	hybridScaleVariance = 0.06
+	#Apply subtle RGB tint blending on client render when parent species differ.
+	enableTintBlending = true
