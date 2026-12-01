@@ -9,6 +9,7 @@ import net.dragonbond.gender.Genders;
 import net.magister.bookofdragons.entity.base.dragon.DragonBase;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -17,8 +18,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
+import java.awt.Color;
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
 
 public final class HybridHelper {
     public static final String NBT_HYBRID_ROOT = "DragonHybridsData";
@@ -35,6 +37,19 @@ public final class HybridHelper {
             ResourceLocation.fromNamespaceAndPath("dragonhybrids", "hybrid_vigor_armor");
     private static final ResourceLocation HYBRID_SCALE_MOD =
             ResourceLocation.fromNamespaceAndPath("dragonhybrids", "hybrid_scale");
+
+    private static final Map<String, Integer> SPECIES_COLORS = Map.ofEntries(
+            Map.entry("nightfury", 0x6E7385),          // Slate Charcoal
+            Map.entry("deadlynadder", 0x6FA8A6),       // Muted Sea-Teal
+            Map.entry("monstrousnightmare", 0xB86B58), // Dusty Terracotta-Rust
+            Map.entry("gronckle", 0xA68D6A),           // Warm Sandstone-Ochre
+            Map.entry("hideouszippleback", 0x6E9674),  // Moss Sage-Green
+            Map.entry("skrill", 0x6C89A8),             // Storm Slate-Blue
+            Map.entry("whisperingdeath", 0x9E686E),    //Muted Clay-Crimson
+            Map.entry("speedstinger", 0x739E8C),       // Lichen Teal-Green
+            Map.entry("terribleterror", 0xB58267),     // Soft Russet-Tan
+            Map.entry("hobgobbler", 0x8B759C)          // Dusty Heather-Mauve
+    );
 
     private HybridHelper() {}
 
@@ -121,21 +136,41 @@ public final class HybridHelper {
     public static HybridData createHybridData(String motherSpecies, String fatherSpecies, String resolvedSpecies, int generation, RandomSource random) {
         double variance = ModConfig.HYBRID_SCALE_VARIANCE.get();
         float scale = 1.0f + (float) ((random.nextDouble() * 2.0 - 1.0) * variance);
-        int rgb = computeSpeciesTintRgb(motherSpecies, fatherSpecies);
+        int rgb = computeBlendTint(motherSpecies, fatherSpecies, random);
         return new HybridData(true, motherSpecies, fatherSpecies, resolvedSpecies, generation, scale, rgb);
     }
 
-    public static int computeSpeciesTintRgb(String motherSpecies, String fatherSpecies) {
-        int hashA = Objects.hashCode(motherSpecies);
-        int hashB = Objects.hashCode(fatherSpecies);
-        int r = (((hashA >> 16) & 0xFF) + ((hashB >> 16) & 0xFF)) / 2;
-        int g = (((hashA >> 8) & 0xFF) + ((hashB >> 8) & 0xFF)) / 2;
-        int b = ((hashA & 0xFF) + (hashB & 0xFF)) / 2;
-        // Keep tint subtle so native Book of Dragons textures remain vivid
-        r = 192 + (r / 4);
-        g = 192 + (g / 4);
-        b = 192 + (b / 4);
-        return (r << 16) | (g << 8) | b;
+    public static int speciesColor(String speciesKey) {
+        String path = HybridData.rawPath(speciesKey).replace("_", "");
+        Integer preset = SPECIES_COLORS.get(path);
+        if (preset != null) {
+            return preset;
+        }
+        int hash = path.hashCode();
+        float hue = ((hash & 0xFFFF) / 65535.0f);
+        return Color.HSBtoRGB(hue, 0.32f, 0.82f) & 0xFFFFFF;
+    }
+
+    public static int computeBlendTint(String motherKey, String fatherKey, RandomSource random) {
+        int c1 = speciesColor(motherKey);
+        int c2 = speciesColor(fatherKey);
+
+        // Natural 45%–65% pigment blend between both parents
+        float mix = 0.45f + random.nextFloat() * 0.20f;
+        int r = Math.round(((c1 >> 16) & 0xFF) * (1.0f - mix) + ((c2 >> 16) & 0xFF) * mix);
+        int g = Math.round(((c1 >> 8) & 0xFF) * (1.0f - mix) + ((c2 >> 8) & 0xFF) * mix);
+        int b = Math.round((c1 & 0xFF) * (1.0f - mix) + (c2 & 0xFF) * mix);
+
+        // Keep saturation low (0.22–0.38) so native scale shading & markings stay crisp
+        float[] hsb = Color.RGBtoHSB(
+                Math.min(255, Math.max(0, r)),
+                Math.min(255, Math.max(0, g)),
+                Math.min(255, Math.max(0, b)),
+                null
+        );
+        float sat = Math.min(0.38f, Math.max(0.22f, hsb[1]));
+        float bri = Math.min(0.92f, Math.max(0.76f, hsb[2]));
+        return Color.HSBtoRGB(hsb[0], sat, bri) & 0xFFFFFF;
     }
 
     public static void applyHybridTraits(DragonBase dragon, HybridData data) {
@@ -155,6 +190,10 @@ public final class HybridHelper {
         double scaleDelta = data.scaleMultiplier() - 1.0D;
         if (Math.abs(scaleDelta) > 0.001D) {
             applyOrReplaceModifier(dragon.getAttribute(Attributes.SCALE), HYBRID_SCALE_MOD, scaleDelta, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        }
+
+        if (!dragon.hasCustomName()) {
+            dragon.setCustomName(Component.literal(data.hybridSpeciesName()));
         }
 
         HybridNetwork.syncToTracking(dragon, data);

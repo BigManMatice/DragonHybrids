@@ -7,12 +7,15 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.dragonbond.data.DragonBondData;
 import net.dragonbond.gender.Genders;
 import net.magister.bookofdragons.entity.base.dragon.DragonBase;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -23,14 +26,22 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.Comparator;
 import java.util.List;
 
 public final class DragonHybridsCommand {
+    private static final SuggestionProvider<CommandSourceStack> DRAGON_SPECIES_SUGGESTIONS =
+            (ctx, builder) -> SharedSuggestionProvider.suggestResource(
+                    BuiltInRegistries.ENTITY_TYPE.keySet().stream()
+                            .filter(id -> id.getNamespace().equals("bookofdragons")),
+                    builder
+            );
+
     private DragonHybridsCommand() {}
 
-    public static void register(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
+    public static void register(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
 
         dispatcher.register(Commands.literal("dragonhybrids")
@@ -39,7 +50,9 @@ public final class DragonHybridsCommand {
                         .executes(DragonHybridsCommand::dumpNearestDragon))
                 .then(Commands.literal("spawn")
                         .then(Commands.argument("mother_species", ResourceLocationArgument.id())
+                                .suggests(DRAGON_SPECIES_SUGGESTIONS)
                                 .then(Commands.argument("father_species", ResourceLocationArgument.id())
+                                        .suggests(DRAGON_SPECIES_SUGGESTIONS)
                                         .executes(ctx -> spawnHybrid(
                                                 ctx,
                                                 ResourceLocationArgument.getId(ctx, "mother_species"),
@@ -84,7 +97,8 @@ public final class DragonHybridsCommand {
         source.sendSuccess(() -> Component.literal(
                 "=== DragonHybrids Dump ===\n" +
                         "UUID: " + target.getUUID() + "\n" +
-                        "Species: " + speciesKey + "\n" +
+                        "Base Species: " + speciesKey + "\n" +
+                        "Hybrid Species: " + hybrid.hybridSpeciesName() + "\n" +
                         "Gender (DragonBond): " + gender + "\n" +
                         "Bond Level: " + (bond != null ? bond.level : "N/A") +
                         " | Breeding Enabled: " + (bond != null ? bond.breeding : "N/A") + "\n" +
@@ -118,7 +132,7 @@ public final class DragonHybridsCommand {
                 level,
                 null,
                 null,
-                net.minecraft.core.BlockPos.containing(source.getPosition()),
+                BlockPos.containing(source.getPosition()),
                 MobSpawnType.COMMAND,
                 true,
                 false
@@ -143,7 +157,7 @@ public final class DragonHybridsCommand {
         HybridHelper.applyHybridTraits(dragon, data);
 
         source.sendSuccess(() -> Component.literal(
-                "Spawned hybrid dragon (" + data.displayLineage() + ") as " + resolvedKey
+                "Spawned " + data.hybridSpeciesName() + " (" + data.displayLineage() + ") as " + resolvedKey
         ), true);
 
         return 1;

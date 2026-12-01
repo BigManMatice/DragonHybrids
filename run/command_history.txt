@@ -11,3 +11,22 @@
 /dragonhybrids dump
 /dragonhybrids spawn bookofdragons:nightfury bookofdragons:deadlynadder
 /dragonhybrids dump
+/time set day
+/dragonhybrids spawn bookofdragons:deadlynadder bookofdragons:gronckle
+/dragonhybrids dump
+/dragonhybrids spawn bookofdragons:nightfury bookofdragons:monstrousnightmare
+/dragonhybrids spawn bookofdragons:gronckle bookofdragons:hideouszippleback
+/dragonhybrids spawn bookofdragons:gronckle bookofdragons:hideous_zippleback
+/dragonhybrids dump
+/dragonhybrids spawn bookofdragons:nightfury bookofdragons:deadlynadder
+/dragonhybrids dump
+/kill @e[type=bookofdragons:hideous_zippleback]
+/kill @e[type=bookofdragons:monstrousnightmare]
+/dragonhybrids spawn bookofdragons:gronckle bookofdragons:hideous_zippleback
+/dragonhybrids spawn bookofdragons:nightfury bookofdragons:monstrousnightmare
+/dragonhybrids dump
+/tp Dev 1535 ~ 1564
+/summon bookofdragons:deadlynadder
+/summon bookofdragons:nightfury
+/effect give Dev minecraft:strength 555 99 true
+/summon bookofdragons:nightfury

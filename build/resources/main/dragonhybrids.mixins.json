@@ -3,12 +3,14 @@
   "minVersion": "0.8",
   "package": "com.dragonhybrids.mixin",
   "compatibilityLevel": "JAVA_21",
-  "refmap": "dragonhybrids.refmap.json",
   "mixins": [
     "BreedingMixin",
-    "DragonEggMixin"
+    "DragonEggMixin",
+    "EntityTypeNameMixin"
   ],
-  "client": [],
+  "client": [
+    "client.FaunaRendererMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

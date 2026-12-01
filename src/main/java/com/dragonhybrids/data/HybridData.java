@@ -5,6 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
+import java.util.Map;
+
 public record HybridData(
         boolean isHybrid,
         String motherSpecies,
@@ -15,6 +17,118 @@ public record HybridData(
         int blendTintRgb
 ) {
     public static final HybridData NONE = new HybridData(false, "", "", "", 0, 1.0f, 0xFFFFFF);
+
+    private static final Map<String, String> PORTMANTEAUS = Map.ofEntries(
+            // Night Fury mother
+            Map.entry("nightfury+deadlynadder", "Nightnadder"),
+            Map.entry("nightfury+monstrousnightmare", "Nightmarefury"),
+            Map.entry("nightfury+gronckle", "Nightgronckle"),
+            Map.entry("nightfury+hideouszippleback", "Zipplefury"),
+            Map.entry("nightfury+skrill", "Skrillfury"),
+            Map.entry("nightfury+whisperingdeath", "Whisperfury"),
+            Map.entry("nightfury+speedstinger", "Stingerfury"),
+            Map.entry("nightfury+terribleterror", "Terrorfury"),
+            Map.entry("nightfury+hobgobbler", "Hobfury"),
+
+            // Deadly Nadder mother
+            Map.entry("deadlynadder+nightfury", "Deadlyfury"),
+            Map.entry("deadlynadder+monstrousnightmare", "Nightnadder"),
+            Map.entry("deadlynadder+gronckle", "Groncklenadder"),
+            Map.entry("deadlynadder+hideouszippleback", "Zipplenadder"),
+            Map.entry("deadlynadder+skrill", "Skrillnadder"),
+            Map.entry("deadlynadder+whisperingdeath", "Whispernadder"),
+            Map.entry("deadlynadder+speedstinger", "Stingernadder"),
+            Map.entry("deadlynadder+terribleterror", "Terrornadder"),
+            Map.entry("deadlynadder+hobgobbler", "Hobnadder"),
+
+            // Monstrous Nightmare mother
+            Map.entry("monstrousnightmare+nightfury", "Monstrousfury"),
+            Map.entry("monstrousnightmare+deadlynadder", "Monstrousnadder"),
+            Map.entry("monstrousnightmare+gronckle", "Groncklemare"),
+            Map.entry("monstrousnightmare+hideouszippleback", "Zipplemare"),
+            Map.entry("monstrousnightmare+skrill", "Skrillmare"),
+            Map.entry("monstrousnightmare+whisperingdeath", "Whispermare"),
+            Map.entry("monstrousnightmare+speedstinger", "Stingermare"),
+            Map.entry("monstrousnightmare+terribleterror", "Terrormare"),
+            Map.entry("monstrousnightmare+hobgobbler", "Hobmare"),
+
+            // Gronckle mother
+            Map.entry("gronckle+nightfury", "Groncklefury"),
+            Map.entry("gronckle+deadlynadder", "Naddergonck"),
+            Map.entry("gronckle+monstrousnightmare", "Nightgronck"),
+            Map.entry("gronckle+hideouszippleback", "Zipplegronck"),
+            Map.entry("gronckle+skrill", "Skrillgronck"),
+            Map.entry("gronckle+whisperingdeath", "Whispergronck"),
+            Map.entry("gronckle+speedstinger", "Stingergronck"),
+            Map.entry("gronckle+terribleterror", "Terrorgronck"),
+            Map.entry("gronckle+hobgobbler", "Hobgronckle"),
+
+            // Hideous Zippleback mother
+            Map.entry("hideouszippleback+nightfury", "Hideousfury"),
+            Map.entry("hideouszippleback+deadlynadder", "Hideousnadder"),
+            Map.entry("hideouszippleback+monstrousnightmare", "Hideousmare"),
+            Map.entry("hideouszippleback+gronckle", "Gronckleback"),
+            Map.entry("hideouszippleback+skrill", "Skrillback"),
+            Map.entry("hideouszippleback+whisperingdeath", "Whisperback"),
+            Map.entry("hideouszippleback+speedstinger", "Stingerback"),
+            Map.entry("hideouszippleback+terribleterror", "Terrorback"),
+            Map.entry("hideouszippleback+hobgobbler", "Hobzipple"),
+
+            // Skrill mother
+            Map.entry("skrill+nightfury", "Nightskrill"),
+            Map.entry("skrill+deadlynadder", "Nadderskrill"),
+            Map.entry("skrill+monstrousnightmare", "Nightmareskrill"),
+            Map.entry("skrill+gronckle", "Gronckleskrill"),
+            Map.entry("skrill+hideouszippleback", "Zippleskrill"),
+            Map.entry("skrill+whisperingdeath", "Whisperskrill"),
+            Map.entry("skrill+speedstinger", "Stingerskrill"),
+            Map.entry("skrill+terribleterror", "Terrorskrill"),
+            Map.entry("skrill+hobgobbler", "Hobskrill"),
+
+            // Whispering Death mother
+            Map.entry("whisperingdeath+nightfury", "Nightwhisper"),
+            Map.entry("whisperingdeath+deadlynadder", "Nadderdeath"),
+            Map.entry("whisperingdeath+monstrousnightmare", "Nightmaredeath"),
+            Map.entry("whisperingdeath+gronckle", "Gronckledeath"),
+            Map.entry("whisperingdeath+hideouszippleback", "Zippledeath"),
+            Map.entry("whisperingdeath+skrill", "Skrilldeath"),
+            Map.entry("whisperingdeath+speedstinger", "Stingerdeath"),
+            Map.entry("whisperingdeath+terribleterror", "Terrordeath"),
+            Map.entry("whisperingdeath+hobgobbler", "Hobwhisper"),
+
+            // Speed Stinger mother
+            Map.entry("speedstinger+nightfury", "Nightstinger"),
+            Map.entry("speedstinger+deadlynadder", "Nadderstinger"),
+            Map.entry("speedstinger+monstrousnightmare", "Nightmarestinger"),
+            Map.entry("speedstinger+gronckle", "Groncklestinger"),
+            Map.entry("speedstinger+hideouszippleback", "Zipplestinger"),
+            Map.entry("speedstinger+skrill", "Skrillstinger"),
+            Map.entry("speedstinger+whisperingdeath", "Whisperstinger"),
+            Map.entry("speedstinger+terribleterror", "Terrorstinger"),
+            Map.entry("speedstinger+hobgobbler", "Hobstinger"),
+
+            // Terrible Terror mother
+            Map.entry("terribleterror+nightfury", "Nightterror"),
+            Map.entry("terribleterror+deadlynadder", "Nadderterror"),
+            Map.entry("terribleterror+monstrousnightmare", "Nightmareterror"),
+            Map.entry("terribleterror+gronckle", "Gronckleterror"),
+            Map.entry("terribleterror+hideouszippleback", "Zippleterror"),
+            Map.entry("terribleterror+skrill", "Skrillterror"),
+            Map.entry("terribleterror+whisperingdeath", "Whisperterror"),
+            Map.entry("terribleterror+speedstinger", "Stingerterror"),
+            Map.entry("terribleterror+hobgobbler", "Hobterror"),
+
+            // Hobgobbler mother
+            Map.entry("hobgobbler+nightfury", "Nightgobbler"),
+            Map.entry("hobgobbler+deadlynadder", "Naddergobbler"),
+            Map.entry("hobgobbler+monstrousnightmare", "Nightmaregobbler"),
+            Map.entry("hobgobbler+gronckle", "Groncklegobbler"),
+            Map.entry("hobgobbler+hideouszippleback", "Zipplegobbler"),
+            Map.entry("hobgobbler+skrill", "Skrillgobbler"),
+            Map.entry("hobgobbler+whisperingdeath", "Whispergobbler"),
+            Map.entry("hobgobbler+speedstinger", "Stingergobbler"),
+            Map.entry("hobgobbler+terribleterror", "Terrorgobbler")
+    );
 
     public static final Codec<HybridData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.BOOL.fieldOf("is_hybrid").forGetter(HybridData::isHybrid),
@@ -47,19 +161,51 @@ public record HybridData(
             )
     );
 
+    public String hybridSpeciesName() {
+        if (!isHybrid) {
+            return shortName(resolvedSpecies);
+        }
+        return portmanteau(motherSpecies, fatherSpecies);
+    }
+
     public String displayLineage() {
         if (!isHybrid) {
             return "Purebred";
         }
-        return shortName(motherSpecies) + " x " + shortName(fatherSpecies) + " (Gen " + generation + ")";
+        return hybridSpeciesName() + " (" + shortName(motherSpecies) + " x " + shortName(fatherSpecies) + ", Gen " + generation + ")";
+    }
+
+    public static String portmanteau(String motherSpecies, String fatherSpecies) {
+        String mPath = rawPath(motherSpecies).replace("_", "");
+        String fPath = rawPath(fatherSpecies).replace("_", "");
+        if (mPath.isEmpty() && fPath.isEmpty()) return "Hybrid Dragon";
+        if (mPath.equals(fPath)) return shortName(motherSpecies);
+
+        String mapped = PORTMANTEAUS.get(mPath + "+" + fPath);
+        if (mapped != null) {
+            return mapped;
+        }
+
+        // Dynamic fallback for any unlisted/custom species
+        String mClean = mPath.replace("_", "");
+        String fClean = fPath.replace("_", "");
+        int mCut = Math.max(3, (int) Math.ceil(mClean.length() * 0.55));
+        int fCut = Math.min(fClean.length() - 3, (int) Math.floor(fClean.length() * 0.45));
+        String prefix = mClean.substring(0, Math.min(mCut, mClean.length()));
+        String suffix = fClean.substring(Math.max(0, fCut));
+        String combined = (prefix + suffix).toLowerCase();
+        return Character.toUpperCase(combined.charAt(0)) + combined.substring(1);
+    }
+
+    public static String rawPath(String speciesKey) {
+        if (speciesKey == null || speciesKey.isEmpty()) return "";
+        int colon = speciesKey.indexOf(':');
+        return (colon >= 0 ? speciesKey.substring(colon + 1) : speciesKey).toLowerCase();
     }
 
     public static String shortName(String speciesKey) {
-        if (speciesKey == null || speciesKey.isEmpty()) {
-            return "Unknown";
-        }
-        int colon = speciesKey.indexOf(':');
-        String path = colon >= 0 ? speciesKey.substring(colon + 1) : speciesKey;
+        String path = rawPath(speciesKey);
+        if (path.isEmpty()) return "Unknown";
         String[] parts = path.split("_");
         StringBuilder sb = new StringBuilder();
         for (String part : parts) {
