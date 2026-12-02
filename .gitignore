@@ -1,0 +1,22 @@
+# Gradle & build outputs
+.gradle/
+build/
+out/
+
+# Minecraft dev run directory (worlds, logs, assets, mods)
+run/
+
+# Third-party dependency JARs (keep folder structure only)
+libs/*.jar
+
+# IDE & OS files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.DS_Store
+Thumbs.db

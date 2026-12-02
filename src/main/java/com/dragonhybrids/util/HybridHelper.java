@@ -386,9 +386,14 @@ public final class HybridHelper {
 
         applyInheritedBreathAndAbility(dragon, data);
 
-        // Register UUID -> hybrid species name so Dragon Bonds and Book of Dragons show it as the species
+        // Register UUID -> hybrid species name & tint so Dragon Bonds and Book of Dragons show both
         if (dragon.level() instanceof ServerLevel serverLevel) {
-            HybridNameRegistry.register(serverLevel.getServer(), dragon.getUUID(), data.hybridSpeciesName());
+            HybridNameRegistry.register(
+                    serverLevel.getServer(),
+                    dragon.getUUID(),
+                    data.hybridSpeciesName(),
+                    data.blendTintRgb()
+            );
         }
 
         HybridNetwork.syncToTracking(dragon, data);

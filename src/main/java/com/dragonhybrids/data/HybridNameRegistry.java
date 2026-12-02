@@ -3,6 +3,7 @@ package com.dragonhybrids.data;
 import com.dragonhybrids.network.HybridNetwork;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
@@ -12,7 +13,10 @@ import java.util.UUID;
 
 public class HybridNameRegistry extends SavedData {
     private static final String DATA_NAME = "dragonhybrids_species_names";
-    private final Map<UUID, String> names = new HashMap<>();
+
+    public record Entry(String speciesName, int tintRgb) {}
+
+    private final Map<UUID, Entry> entries = new HashMap<>();
 
     public static HybridNameRegistry get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(
@@ -21,26 +25,35 @@ public class HybridNameRegistry extends SavedData {
         );
     }
 
-    public static void register(MinecraftServer server, UUID uuid, String hybridSpeciesName) {
+    public static void register(MinecraftServer server, UUID uuid, String hybridSpeciesName, int tintRgb) {
         if (server == null || uuid == null || hybridSpeciesName == null || hybridSpeciesName.isEmpty()) return;
         HybridNameRegistry reg = get(server);
-        String prev = reg.names.put(uuid, hybridSpeciesName);
-        if (!hybridSpeciesName.equals(prev)) {
+        Entry next = new Entry(hybridSpeciesName, tintRgb);
+        Entry prev = reg.entries.put(uuid, next);
+        if (!next.equals(prev)) {
             reg.setDirty();
-            HybridNetwork.syncHybridNamesToAll(server, Map.of(uuid, hybridSpeciesName));
+            HybridNetwork.syncHybridNamesToAll(server, Map.of(uuid, next));
         }
     }
 
-    public Map<UUID, String> all() {
-        return Map.copyOf(names);
+    public Map<UUID, Entry> all() {
+        return Map.copyOf(entries);
     }
 
     private static HybridNameRegistry load(CompoundTag tag, HolderLookup.Provider provider) {
         HybridNameRegistry reg = new HybridNameRegistry();
-        CompoundTag entries = tag.getCompound("Entries");
-        for (String key : entries.getAllKeys()) {
+        CompoundTag mapTag = tag.getCompound("Entries");
+        for (String key : mapTag.getAllKeys()) {
             try {
-                reg.names.put(UUID.fromString(key), entries.getString(key));
+                UUID id = UUID.fromString(key);
+                if (mapTag.contains(key, Tag.TAG_COMPOUND)) {
+                    CompoundTag entryTag = mapTag.getCompound(key);
+                    String name = entryTag.getString("Name");
+                    int tint = entryTag.contains("Tint") ? entryTag.getInt("Tint") : 0xFFFFFF;
+                    reg.entries.put(id, new Entry(name, tint));
+                } else {
+                    reg.entries.put(id, new Entry(mapTag.getString(key), 0xFFFFFF));
+                }
             } catch (IllegalArgumentException ignored) {
             }
         }
@@ -49,9 +62,14 @@ public class HybridNameRegistry extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
-        CompoundTag entries = new CompoundTag();
-        names.forEach((uuid, name) -> entries.putString(uuid.toString(), name));
-        tag.put("Entries", entries);
+        CompoundTag mapTag = new CompoundTag();
+        entries.forEach((uuid, entry) -> {
+            CompoundTag entryTag = new CompoundTag();
+            entryTag.putString("Name", entry.speciesName());
+            entryTag.putInt("Tint", entry.tintRgb());
+            mapTag.put(uuid.toString(), entryTag);
+        });
+        tag.put("Entries", mapTag);
         return tag;
     }
 }

@@ -3,6 +3,7 @@ package com.dragonhybrids.network;
 import com.dragonhybrids.client.ClientHybridCache;
 import com.dragonhybrids.data.HybridAttachments;
 import com.dragonhybrids.data.HybridData;
+import com.dragonhybrids.data.HybridNameRegistry;
 import com.dragonhybrids.util.HybridHelper;
 import net.magister.bookofdragons.entity.base.dragon.DragonBase;
 import net.minecraft.server.MinecraftServer;
@@ -40,7 +41,11 @@ public final class HybridNetwork {
                 if (entity != null) {
                     entity.setData(HybridAttachments.HYBRID_DATA, payload.data());
                     if (payload.data().isHybrid()) {
-                        ClientHybridCache.put(entity.getUUID(), payload.data().hybridSpeciesName());
+                        ClientHybridCache.put(
+                                entity.getUUID(),
+                                payload.data().hybridSpeciesName(),
+                                payload.data().blendTintRgb()
+                        );
                         if (entity instanceof DragonBase dragon) {
                             HybridHelper.applyInheritedBreathAndAbility(dragon, payload.data());
                         }
@@ -64,7 +69,7 @@ public final class HybridNetwork {
         PacketDistributor.sendToPlayer(player, new SyncHybridPayload(entity.getId(), data));
     }
 
-    public static void syncHybridNamesToAll(MinecraftServer server, Map<UUID, String> entries) {
+    public static void syncHybridNamesToAll(MinecraftServer server, Map<UUID, HybridNameRegistry.Entry> entries) {
         if (server == null || entries == null || entries.isEmpty()) return;
         SyncHybridNamesPayload packet = new SyncHybridNamesPayload(entries);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -72,7 +77,7 @@ public final class HybridNetwork {
         }
     }
 
-    public static void syncHybridNamesToPlayer(ServerPlayer player, Map<UUID, String> entries) {
+    public static void syncHybridNamesToPlayer(ServerPlayer player, Map<UUID, HybridNameRegistry.Entry> entries) {
         if (player == null || entries == null || entries.isEmpty()) return;
         PacketDistributor.sendToPlayer(player, new SyncHybridNamesPayload(entries));
     }
