@@ -32,6 +32,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -42,9 +43,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Predicate;
 
@@ -59,10 +62,6 @@ public abstract class FaunaRendererMixin<T extends FaunaBase> {
             ResourceLocation.fromNamespaceAndPath("bookofdragons", "textures/entity/dragon/vfx/nightmare_coat.png");
 
     @Unique
-    private static final ResourceLocation DRAGONHYBRIDS_NADDER_HORN_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("bookofdragons", "textures/entity/dragon/deadlynadder/deadlynadder.png");
-
-    @Unique
     private static final Predicate<MembranePanel> DRAGONHYBRIDS_WINGS =
             panel -> panel.corner()[0].toLowerCase(Locale.ROOT).contains("wing");
 
@@ -73,7 +72,7 @@ public abstract class FaunaRendererMixin<T extends FaunaBase> {
     private static final Map<Integer, TailAnchor> DRAGONHYBRIDS_TAIL_ANCHORS = new HashMap<>();
 
     @Unique
-    private static final Map<Integer, HeadAnchor> DRAGONHYBRIDS_HEAD_ANCHORS = new HashMap<>();
+    private static final Set<Integer> DRAGONHYBRIDS_HORNS_RENDERED = new HashSet<>();
 
     @Unique
     private static final Map<String, Skeleton> DRAGONHYBRIDS_DONOR_SKELETONS = new HashMap<>();
@@ -125,7 +124,7 @@ public abstract class FaunaRendererMixin<T extends FaunaBase> {
         if (!data.isHybrid()) return;
 
         DRAGONHYBRIDS_TAIL_ANCHORS.remove(dragon.getId());
-        DRAGONHYBRIDS_HEAD_ANCHORS.remove(dragon.getId());
+        DRAGONHYBRIDS_HORNS_RENDERED.remove(dragon.getId());
 
         if (!ModConfig.ENABLE_TINT_BLENDING.get()) return;
 
@@ -148,32 +147,6 @@ public abstract class FaunaRendererMixin<T extends FaunaBase> {
         float b = Mth.lerp(pulse, b1, b2);
 
         context.setColor(r, g, b, context.alpha());
-    }
-
-    @Inject(
-            method = "renderRecursively(Lnet/magister/liberanimalium/render/RenderContext;Lnet/magister/liberanimalium/anim/core/rig/Bone;Z)V",
-            at = @At("TAIL")
-    )
-    private void dragonhybrids$captureHeadAnchor(
-            RenderContext<T> context,
-            Bone bone,
-            boolean isReRender,
-            CallbackInfo ci
-    ) {
-        if (DRAGONHYBRIDS_RENDERING_GRAFT.get() || isReRender) return;
-        if (!(context.animatable() instanceof DragonBase dragon)) return;
-
-        HybridData data = dragon.getData(HybridAttachments.HYBRID_DATA);
-        if (!data.isHybrid() || context.poseStack() == null) return;
-
-        String boneName = bone.getName() != null ? bone.getName().toLowerCase(Locale.ROOT) : "";
-        if (boneName.equals("head") || boneName.equals("head0") || boneName.contains("head") || boneName.contains("skull")) {
-            PoseStack.Pose last = context.poseStack().last();
-            DRAGONHYBRIDS_HEAD_ANCHORS.put(
-                    dragon.getId(),
-                    new HeadAnchor(new Matrix4f(last.pose()), new Matrix3f(last.normal()))
-            );
-        }
     }
 
     @Inject(
@@ -234,20 +207,14 @@ public abstract class FaunaRendererMixin<T extends FaunaBase> {
         if (!data.isHybrid()) {
             DRAGONHYBRIDS_LAST_FLAME_TICK.remove(dragon.getId());
             DRAGONHYBRIDS_TAIL_ANCHORS.remove(dragon.getId());
-            DRAGONHYBRIDS_HEAD_ANCHORS.remove(dragon.getId());
+            DRAGONHYBRIDS_HORNS_RENDERED.remove(dragon.getId());
             return;
         }
 
-        // 1. Signature hybrid horn/crest visual cue on every hybrid (with fallback if head bone wasn't captured)
-        HeadAnchor headAnchor = DRAGONHYBRIDS_HEAD_ANCHORS.get(dragon.getId());
-        if (headAnchor == null && context.renderer() != null) {
-            headAnchor = new HeadAnchor(
-                    new Matrix4f(context.renderer().modelRenderTranslations()),
-                    new Matrix3f(context.renderer().modelRenderNormal())
-            );
-        }
+        // 1. Single pair of textured horns on top of the head (never on Deadly Nadder bodies, never duplicated)
+        HeadAnchor headAnchor = dragonhybrids$resolveHeadAnchor(context, data);
         if (headAnchor != null) {
-            dragonhybrids$renderHybridHorns(context, data, headAnchor);
+            dragonhybrids$renderHybridHorns(context, dragon, data, headAnchor);
         }
 
         // 2. Render grafted secondary-parent tail at the live animated tail root
@@ -353,49 +320,141 @@ public abstract class FaunaRendererMixin<T extends FaunaBase> {
     }
 
     @Unique
-    private static boolean dragonhybrids$hasProminentHornTrait(HybridData data) {
-        String combined = (
+    private static String dragonhybrids$hybridNorm(HybridData data) {
+        return (
                 HybridData.rawPath(data.resolvedSpecies()) + " "
                         + HybridData.rawPath(data.secondarySpecies()) + " "
                         + HybridData.rawPath(data.motherSpecies()) + " "
                         + HybridData.rawPath(data.fatherSpecies())
         ).toLowerCase(Locale.ROOT).replace("_", "");
-        return combined.contains("deadlynadder") || combined.contains("monstrousnightmare");
     }
 
     @Unique
-    private void dragonhybrids$renderHybridHorns(RenderContext<T> context, HybridData data, HeadAnchor anchor) {
+    private HeadAnchor dragonhybrids$resolveHeadAnchor(RenderContext<T> context, HybridData data) {
+        if (context.renderer() == null) return null;
+
+        PoseStack stack = new PoseStack();
+        stack.last().pose().set(context.renderer().modelRenderTranslations());
+        stack.last().normal().set(context.renderer().modelRenderNormal());
+
+        Skeleton skel = context.skeleton();
+        Bone headBone = null;
+        if (skel != null) {
+            headBone = skel.getBoneOrNull("head0");
+            if (headBone == null) headBone = skel.getBoneOrNull("head");
+        }
+
+        if (headBone != null) {
+            stack.translate(-headBone.getPosX() / 16.0f, headBone.getPosY() / 16.0f, headBone.getPosZ() / 16.0f);
+            stack.translate(headBone.getPivotX() / 16.0f, headBone.getPivotY() / 16.0f, headBone.getPivotZ() / 16.0f);
+            if (headBone.getRotZ() != 0.0f) {
+                stack.mulPose(new Quaternionf().rotationXYZ(0.0f, 0.0f, headBone.getRotZ()));
+            }
+            if (headBone.getRotY() != 0.0f) {
+                stack.mulPose(new Quaternionf().rotationXYZ(0.0f, headBone.getRotY(), 0.0f));
+            }
+            if (headBone.getRotX() != 0.0f) {
+                stack.mulPose(new Quaternionf().rotationXYZ(headBone.getRotX(), 0.0f, 0.0f));
+            }
+            float sx = headBone.getScaleX() > 0.0f ? headBone.getScaleX() : 1.0f;
+            float sy = headBone.getScaleY() > 0.0f ? headBone.getScaleY() : 1.0f;
+            float sz = headBone.getScaleZ() > 0.0f ? headBone.getScaleZ() : 1.0f;
+            stack.scale(sx, sy, sz);
+            stack.translate(-headBone.getPivotX() / 16.0f, -headBone.getPivotY() / 16.0f, -headBone.getPivotZ() / 16.0f);
+        }
+
+        String combined = dragonhybrids$hybridNorm(data);
+        boolean isNightmareFury = combined.contains("monstrousnightmare") && combined.contains("nightfury");
+        boolean isDeadlyFury = combined.contains("deadlynadder") && combined.contains("nightfury");
+
+        float offsetX = isNightmareFury ? -0.10f : 0.0f;
+        float offsetY = isNightmareFury ? 0.58f : (isDeadlyFury ? 0.54f : 0.36f);
+        float offsetZ = isNightmareFury ? -0.08f : -0.06f;
+
+        stack.translate(offsetX, offsetY, offsetZ);
+
+        PoseStack.Pose last = stack.last();
+        return new HeadAnchor(new Matrix4f(last.pose()), new Matrix3f(last.normal()));
+    }
+
+    @Unique
+    private static boolean dragonhybrids$isNadderBody(DragonBase dragon, HybridData data) {
+        String bodySpec = HybridData.rawPath(dragon.speciesId()).toLowerCase(Locale.ROOT).replace("_", "");
+        String resolvedSpec = HybridData.rawPath(data.resolvedSpecies()).toLowerCase(Locale.ROOT).replace("_", "");
+        return bodySpec.equals("deadlynadder") || resolvedSpec.equals("deadlynadder");
+    }
+
+    @Unique
+    private static boolean dragonhybrids$hasNightmareInLineage(HybridData data) {
+        return dragonhybrids$hybridNorm(data).contains("monstrousnightmare");
+    }
+
+    @Unique
+    private static ResourceLocation dragonhybrids$resolveHornTexture(HybridData data) {
+        if (dragonhybrids$hasNightmareInLineage(data)) {
+            ResourceLocation nightmareTex = CompiledBodies.texture(0, "bookofdragons:monstrousnightmare");
+            if (nightmareTex != null) return nightmareTex;
+            return ResourceLocation.fromNamespaceAndPath(
+                    "bookofdragons",
+                    "textures/entity/dragon/monstrousnightmare/monstrousnightmare.png"
+            );
+        }
+
+        String secondary = data.secondarySpecies();
+        ResourceLocation donorTex = (secondary != null && !secondary.isEmpty())
+                ? CompiledBodies.texture(0, secondary)
+                : null;
+        if (donorTex != null) return donorTex;
+
+        String norm = HybridData.rawPath(secondary).toLowerCase(Locale.ROOT).replace("_", "");
+        if (norm.isEmpty()) norm = "monstrousnightmare";
+        return ResourceLocation.fromNamespaceAndPath(
+                "bookofdragons",
+                "textures/entity/dragon/" + norm + "/" + norm + ".png"
+        );
+    }
+
+    @Unique
+    private void dragonhybrids$renderHybridHorns(
+            RenderContext<T> context,
+            DragonBase dragon,
+            HybridData data,
+            HeadAnchor anchor
+    ) {
+        if (!data.isHybrid()) return;
+        if (dragonhybrids$isNadderBody(dragon, data)) return;
+        if (!DRAGONHYBRIDS_HORNS_RENDERED.add(dragon.getId())) return;
+
         PoseStack headStack = new PoseStack();
         headStack.last().pose().set(anchor.pose());
         headStack.last().normal().set(anchor.normal());
 
-        RenderType hornType = RenderType.entityCutoutNoCull(DRAGONHYBRIDS_NADDER_HORN_TEXTURE);
+        ResourceLocation hornTex = dragonhybrids$resolveHornTexture(data);
+        RenderType hornType = RenderType.entityCutoutNoCull(hornTex);
         VertexConsumer buffer = context.multiBufferSource().getBuffer(hornType);
-        int light = 15728880;
+        int light = context.packedLight();
         int overlay = OverlayTexture.NO_OVERLAY;
 
-        float scale = dragonhybrids$hasProminentHornTrait(data) ? 1.45f : 1.10f;
+        String combined = dragonhybrids$hybridNorm(data);
+        boolean isNightmareFury = combined.contains("monstrousnightmare") && combined.contains("nightfury");
+        boolean isNightmare = dragonhybrids$hasNightmareInLineage(data);
 
-        // Swept twin brow/crest horns rising upward and slightly back from the head
+        float scale = isNightmare ? 1.35f : 1.08f;
+        float leftShift = isNightmareFury ? -0.08f : 0.0f;
+        float tipHeight = isNightmare ? 0.58f * scale : 0.44f * scale;
+        float tipBackZ = isNightmare ? -0.26f * scale : -0.16f * scale;
+
         dragonhybrids$drawTaperedBox(
                 buffer, headStack.last(),
-                -0.18f * scale, 0.20f * scale, 0.05f, 0.08f * scale, 0.08f * scale,
-                -0.30f * scale, 0.68f * scale, -0.22f * scale, 0.025f * scale, 0.025f * scale,
-                1.0f, 0.96f, 0.85f, 1.0f, light, overlay
+                (-0.16f * scale) + leftShift, 0.0f, 0.0f, 0.065f * scale, 0.065f * scale,
+                (-0.24f * scale) + leftShift, tipHeight, tipBackZ, 0.02f * scale, 0.02f * scale,
+                1.0f, 1.0f, 1.0f, 1.0f, light, overlay
         );
         dragonhybrids$drawTaperedBox(
                 buffer, headStack.last(),
-                0.18f * scale, 0.20f * scale, 0.05f, 0.08f * scale, 0.08f * scale,
-                0.30f * scale, 0.68f * scale, -0.22f * scale, 0.025f * scale, 0.025f * scale,
-                1.0f, 0.96f, 0.85f, 1.0f, light, overlay
-        );
-
-        // Nasal horn on the snout/bridge
-        dragonhybrids$drawTaperedBox(
-                buffer, headStack.last(),
-                0.0f, 0.16f * scale, 0.34f * scale, 0.065f * scale, 0.065f * scale,
-                0.0f, 0.42f * scale, 0.46f * scale, 0.02f * scale, 0.02f * scale,
-                0.98f, 0.92f, 0.78f, 1.0f, light, overlay
+                (0.16f * scale) + leftShift, 0.0f, 0.0f, 0.065f * scale, 0.065f * scale,
+                (0.24f * scale) + leftShift, tipHeight, tipBackZ, 0.02f * scale, 0.02f * scale,
+                1.0f, 1.0f, 1.0f, 1.0f, light, overlay
         );
     }
 
