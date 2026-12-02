@@ -3,8 +3,6 @@
 	enableCrossBreeding = true
 	#Allow dragons that are already hybrids to produce second-generation hybrids.
 	allowHybridOffspringToBreed = true
-	#List of entity IDs (e.g. 'bookofdragons:some_dragon') excluded from cross-species breeding.
-	blacklistedSpecies = []
 	#Multiplier applied to the mother's gene weight when rolling body build (1.0 = unbiased, >1.0 favors mother, <1.0 favors father).
 	# Default: 1.05
 	# Range: 0.1 ~ 10.0
@@ -13,6 +11,51 @@
 	# Default: 1.25
 	# Range: 0.0 ~ 5.0
 	geneDominanceExponent = 1.25
+	#List of entity IDs (e.g. 'bookofdragons:some_dragon') excluded from cross-species breeding.
+	blacklistedSpecies = []
+
+[gene_dominance_weights]
+	#Unique relative gene strength for each dragon species. Higher values give a higher probability of passing down body build, fire breath, and special abilities.
+	#Night Fury gene strength (Strike Class dominance)
+	# Default: 1.5
+	# Range: 0.05 ~ 20.0
+	nightfury = 1.5
+	#Skrill gene strength (Strike Class storm dominance)
+	# Default: 1.38
+	# Range: 0.05 ~ 20.0
+	skrill = 1.38
+	#Monstrous Nightmare gene strength (Stoker Class alpha dominance)
+	# Default: 1.26
+	# Range: 0.05 ~ 20.0
+	monstrousnightmare = 1.26
+	#Whispering Death gene strength (Boulder Class subterranean dominance)
+	# Default: 1.18
+	# Range: 0.05 ~ 20.0
+	whisperingdeath = 1.18
+	#Hideous Zippleback gene strength (Mystery Class twin-head dominance)
+	# Default: 1.1
+	# Range: 0.05 ~ 20.0
+	hideouszippleback = 1.1
+	#Deadly Nadder gene strength (Tracker Class baseline)
+	# Default: 1.0
+	# Range: 0.05 ~ 20.0
+	deadlynadder = 1.0
+	#Gronckle gene strength (Boulder Class heavy-plate genes)
+	# Default: 0.92
+	# Range: 0.05 ~ 20.0
+	gronckle = 0.92
+	#Speed Stinger gene strength (Sharp Class pack-runner genes)
+	# Default: 0.82
+	# Range: 0.05 ~ 20.0
+	speedstinger = 0.82
+	#Terrible Terror gene strength (recessive small-frame genes)
+	# Default: 0.68
+	# Range: 0.05 ~ 20.0
+	terribleterror = 0.68
+	#Hobgobbler gene strength (most recessive small-frame genes)
+	# Default: 0.58
+	# Range: 0.05 ~ 20.0
+	hobgobbler = 0.58
 
 [traits_and_visuals]
 	#Multiplicative hybrid vigor bonus applied to blended Max Health, Attack Damage, and Armor (e.g., 0.08 = +8%).
@@ -25,46 +68,5 @@
 	hybridScaleVariance = 0.06
 	#Apply subtle RGB tint blending on client render when parent species differ.
 	enableTintBlending = true
-
-[gene_dominance_weights]
-	#Unique relative gene strength for each dragon species. Higher values give a higher probability of passing down body build, fire breath, and special abilities.
-	#Night Fury gene strength (Strike Class apex dominance)
-	# Default: 1.5
-	# Range: 0.05 ~ 20.0
-	nightfury = 1.45
-	#Skrill gene strength (Strike Class storm dominance)
-	# Default: 1.38
-	# Range: 0.05 ~ 20.0
-	skrill = 1.35
-	#Monstrous Nightmare gene strength (Stoker Class alpha dominance)
-	# Default: 1.26
-	# Range: 0.05 ~ 20.0
-	monstrousnightmare = 1.25
-	#Hideous Zippleback gene strength (Mystery Class twin-head dominance)
-	# Default: 1.1
-	# Range: 0.05 ~ 20.0
-	hideouszippleback = 1.15
-	#Whispering Death gene strength (Boulder Class subterranean dominance)
-	# Default: 1.18
-	# Range: 0.05 ~ 20.0
-	whisperingdeath = 1.15
-	#Deadly Nadder gene strength (Tracker Class baseline)
-	# Default: 1.0
-	# Range: 0.05 ~ 20.0
-	deadlynadder = 1.0
-	#Gronckle gene strength (Boulder Class heavy-plate genes)
-	# Default: 0.92
-	# Range: 0.05 ~ 20.0
-	gronckle = 0.95
-	#Speed Stinger gene strength (Sharp Class pack-runner genes)
-	# Default: 0.82
-	# Range: 0.05 ~ 20.0
-	speedstinger = 0.85
-	#Terrible Terror gene strength (recessive small-frame genes)
-	# Default: 0.68
-	# Range: 0.05 ~ 20.0
-	terribleterror = 0.65
-	#Hobgobbler gene strength (most recessive small-frame genes)
-	# Default: 0.58
-	# Range: 0.05 ~ 20.0
-	hobgobbler = 0.6
+	#Visually replace a hybrid dragon's tail with its secondary parent's tail in FaunaRenderer.
+	enableTailGrafting = true

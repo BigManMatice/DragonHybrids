@@ -8,11 +8,14 @@
     "DragonBaseTickMixin",
     "DragonEggMixin",
     "EntityTypeNameMixin",
-    "SpikeBarrageAbilityMixin",
     "OmniAttackHandlerMixin"
   ],
   "client": [
-    "client.FaunaRendererMixin"
+    "client.FaunaRendererMixin",
+    "client.BondScreenMixin",
+    "client.TrackerPageMixin",
+    "client.DragonPageSpreadMixin",
+    "client.DragonListSpreadMixin"
   ],
   "injectors": {
     "defaultRequire": 1

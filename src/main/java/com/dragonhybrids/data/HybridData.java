@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
+import java.util.Locale;
 import java.util.Map;
 
 public record HybridData(
@@ -192,6 +193,15 @@ public record HybridData(
         );
     }
 
+    public String secondarySpecies() {
+        if (!isHybrid) {
+            return resolvedSpecies;
+        }
+        String resNorm = rawPath(resolvedSpecies).replace("_", "");
+        String momNorm = rawPath(motherSpecies).replace("_", "");
+        return resNorm.equals(momNorm) ? fatherSpecies : motherSpecies;
+    }
+
     public String effectiveBreathSpecies() {
         return (breathSpecies != null && !breathSpecies.isEmpty()) ? breathSpecies : resolvedSpecies;
     }
@@ -225,20 +235,18 @@ public record HybridData(
             return mapped;
         }
 
-        String mClean = mPath.replace("_", "");
-        String fClean = fPath.replace("_", "");
-        int mCut = Math.max(3, (int) Math.ceil(mClean.length() * 0.55));
-        int fCut = Math.min(fClean.length() - 3, (int) Math.floor(fClean.length() * 0.45));
-        String prefix = mClean.substring(0, Math.min(mCut, mClean.length()));
-        String suffix = fClean.substring(Math.max(0, fCut));
-        String combined = (prefix + suffix).toLowerCase();
+        int mCut = Math.max(3, (int) Math.ceil(mPath.length() * 0.55));
+        int fCut = Math.min(fPath.length() - 3, (int) Math.floor(fPath.length() * 0.45));
+        String prefix = mPath.substring(0, Math.min(mCut, mPath.length()));
+        String suffix = fPath.substring(Math.max(0, fCut));
+        String combined = (prefix + suffix).toLowerCase(Locale.ROOT);
         return Character.toUpperCase(combined.charAt(0)) + combined.substring(1);
     }
 
     public static String rawPath(String speciesKey) {
         if (speciesKey == null || speciesKey.isEmpty()) return "";
         int colon = speciesKey.indexOf(':');
-        return (colon >= 0 ? speciesKey.substring(colon + 1) : speciesKey).toLowerCase();
+        return (colon >= 0 ? speciesKey.substring(colon + 1) : speciesKey).toLowerCase(Locale.ROOT);
     }
 
     public static String shortName(String speciesKey) {

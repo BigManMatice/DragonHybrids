@@ -2,6 +2,7 @@ package com.dragonhybrids.event;
 
 import com.dragonhybrids.data.HybridAttachments;
 import com.dragonhybrids.data.HybridData;
+import com.dragonhybrids.data.HybridNameRegistry;
 import com.dragonhybrids.network.HybridNetwork;
 import com.dragonhybrids.util.HybridHelper;
 import net.magister.bookofdragons.entity.base.dragon.DragonBase;
@@ -34,6 +35,13 @@ public class HybridLifecycleEvents {
             if (data.isHybrid()) {
                 HybridNetwork.syncToPlayer(player, dragon, data);
             }
+        }
+    }
+
+    @SubscribeEvent
+    public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.getServer() != null) {
+            HybridNetwork.syncHybridNamesToPlayer(player, HybridNameRegistry.get(player.getServer()).all());
         }
     }
 }

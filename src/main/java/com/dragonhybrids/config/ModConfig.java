@@ -17,6 +17,7 @@ public final class ModConfig {
     public static final ModConfigSpec.DoubleValue HYBRID_STAT_BONUS;
     public static final ModConfigSpec.DoubleValue HYBRID_SCALE_VARIANCE;
     public static final ModConfigSpec.BooleanValue ENABLE_TINT_BLENDING;
+    public static final ModConfigSpec.BooleanValue ENABLE_TAIL_GRAFTING;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> BLACKLISTED_SPECIES;
 
     public static final Map<String, ModConfigSpec.DoubleValue> SPECIES_GENE_WEIGHTS = new LinkedHashMap<>();
@@ -42,7 +43,7 @@ public final class ModConfig {
 
         BUILDER.push("gene_dominance_weights");
         BUILDER.comment("Unique relative gene strength for each dragon species. Higher values give a higher probability of passing down body build, fire breath, and special abilities.");
-        defineGeneWeight("nightfury", 1.50D, "Night Fury gene strength (Strike Class apex dominance)");
+        defineGeneWeight("nightfury", 1.50D, "Night Fury gene strength (Strike Class dominance)");
         defineGeneWeight("skrill", 1.38D, "Skrill gene strength (Strike Class storm dominance)");
         defineGeneWeight("monstrousnightmare", 1.26D, "Monstrous Nightmare gene strength (Stoker Class alpha dominance)");
         defineGeneWeight("whisperingdeath", 1.18D, "Whispering Death gene strength (Boulder Class subterranean dominance)");
@@ -64,6 +65,9 @@ public final class ModConfig {
         ENABLE_TINT_BLENDING = BUILDER
                 .comment("Apply subtle RGB tint blending on client render when parent species differ.")
                 .define("enableTintBlending", true);
+        ENABLE_TAIL_GRAFTING = BUILDER
+                .comment("Visually replace a hybrid dragon's tail with its secondary parent's tail in FaunaRenderer.")
+                .define("enableTailGrafting", true);
         BUILDER.pop();
 
         SPEC = BUILDER.build();

@@ -1,20 +1,3 @@
-/dragonhybrids spawn bookofdragons:nightfury bookofdragons:monstrousnightmare 1 bookofdragons:monstrousnightmare bookofdragons:monstrousnightmare
-/dragonhybrids dump
-/time set day
-/dragonhybrids dump
-/gamerule keepInventory
-/gamerule keepInventory true
-/geneshuffle
-/geneshuffle Dev
-/kill @e
-/gamerule doMobSpawning false
-/dragonhybrids spawn bookofdragons:hobgobbler bookofdragons:deadlynadder
-/dragonhybrids spawn bookofdragons:nightfury bookofdragons:skrill
-/effect give Dev minecraft:strength infinite 255 true
-/dragonhybrids spawn bookofdragons:nightfury bookofdragons:skrill
-/dragonhybrids dump
-/kill @e[type= !#bookofdragons:dragons]
-/kill @e[type= #bookofdragons:dragons]
 /dragonhybrids spawn bookofdragons:nightfury bookofdragons:skrill
 /kill @e[type= #bookofdragons:dragons]
 /dragonhybrids spawn bookofdragons:nightfury bookofdragons:skrill
@@ -48,3 +31,20 @@
 /gamerule doDaylightCycle false
 /dragonhybrids dump
 /dragonhybrids spawn bookofdragons:deadlynadder bookofdragons:monstrousnightmare 1 bookofdragons:deadlynadder bookofdragons:deadlynadder
+/dragonhybrids spawn bookofdragons:nightfury bookofdragons:deadlynadder 1 bookofdragons:nightfury bookofdragons:deadlynadder
+/dragonhybrids dump
+/dragonhybrids spawn bookofdragons:deadlynadder bookofdragons:monstrousnightmare 1 bookofdragons:deadlynadder bookofdragons:deadlynadder
+/dragonhybrids spawn bookofdragons:deadlynadder bookofdragons:hideous_zippleback 1 bookofdragons:deadlynadder bookofdragons:deadlynadder
+/dragonhybrids spawn bookofdragons:monstrousnightmare bookofdragons:deadlynadder
+/dragonhybrids spawn bookofdragons:deadlynadder bookofdragons:monstrousnightmare
+/dragonhybrids dump
+/dragonhybrids spawn bookofdragons:deadlynadder bookofdragons:monstrousnightmare
+/kill @e[type=#bookofdragons:dragons]
+/kill @e
+/dragonhybrids spawn bookofdragons:hideous_zippleback bookofdragons:deadlynadder
+/effect give Dev minecraft:strength infinite 255 true
+/dragonhybrids dump
+/dragonhybrids spawn bookofdragons:hideous_zippleback bookofdragons:deadlynadder
+/dragonhybrids dump
+/dragonhybrids spawn bookofdragons:hideous_zippleback bookofdragons:deadlynadder
+/dragonhybrids dump

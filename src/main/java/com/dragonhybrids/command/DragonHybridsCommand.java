@@ -155,6 +155,7 @@ public final class DragonHybridsCommand {
                         "Hybrid Species: " + hybrid.hybridSpeciesName() + "\n" +
                         "Lineage: " + hybrid.displayLineage() + "\n" +
                         "Body Build: " + speciesKey + " (Gene Weight: " + String.format("%.2f", HybridHelper.getGeneWeight(speciesKey)) + ")\n" +
+                        "Tail Graft Parent: " + HybridData.shortName(hybrid.secondarySpecies()) + "\n" +
                         "Breath Gene: " + HybridData.shortName(breathParent) + " -> " + liveAttackId + "\n" +
                         "Special Move Gene: " + HybridData.shortName(abilityParent) + " -> " + liveAbilityName + "\n" +
                         "Gender (DragonBond): " + gender +
@@ -228,6 +229,7 @@ public final class DragonHybridsCommand {
         source.sendSuccess(() -> Component.literal(
                 "Spawned " + data.hybridSpeciesName() + " (" + data.displayLineage() + ")\n" +
                         "  Body: " + HybridData.shortName(resolvedKey) +
+                        " | Tail: " + HybridData.shortName(data.secondarySpecies()) +
                         " | Breath: " + HybridData.shortName(data.effectiveBreathSpecies()) +
                         " | Special Move: " + HybridHelper.describeAbilityForSpecies(data.effectiveAbilitySpecies())
         ), true);

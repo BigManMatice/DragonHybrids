@@ -3,6 +3,7 @@ package com.dragonhybrids.util;
 import com.dragonhybrids.config.ModConfig;
 import com.dragonhybrids.data.HybridAttachments;
 import com.dragonhybrids.data.HybridData;
+import com.dragonhybrids.data.HybridNameRegistry;
 import com.dragonhybrids.network.HybridNetwork;
 import net.dragonbond.gender.Gender;
 import net.dragonbond.gender.Genders;
@@ -13,13 +14,14 @@ import net.magister.bookofdragons.entity.ability.SelfImmolationAbility;
 import net.magister.bookofdragons.entity.ability.SpikeBarrageAbility;
 import net.magister.bookofdragons.entity.ability.StingAbility;
 import net.magister.bookofdragons.entity.base.dragon.DragonBase;
+import net.magister.bookofdragons.entity.custom.dragon.DeadlynadderEntity;
 import net.magister.bookofdragons.entity.custom.dragon.MonstrousnightmareEntity;
 import net.magister.liberanimalium.chassis.ability.FaunaAbility;
 import net.magister.liberanimalium.chassis.component.ranged.OmniAttackHandler;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -29,7 +31,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.awt.Color;
-import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 
@@ -40,9 +41,6 @@ public final class HybridHelper {
     public static final String NBT_RESOLVED_SPECIES = "ResolvedSpecies";
     public static final String NBT_GENERATION = "Generation";
 
-    public static final ResourceLocation GAS_BREATH_ATTACK_ID =
-            ResourceLocation.fromNamespaceAndPath("bookofdragons", "gas_breath");
-
     private static final ResourceLocation HYBRID_HEALTH_MOD =
             ResourceLocation.fromNamespaceAndPath("dragonhybrids", "hybrid_vigor_health");
     private static final ResourceLocation HYBRID_DAMAGE_MOD =
@@ -51,6 +49,9 @@ public final class HybridHelper {
             ResourceLocation.fromNamespaceAndPath("dragonhybrids", "hybrid_vigor_armor");
     private static final ResourceLocation HYBRID_SCALE_MOD =
             ResourceLocation.fromNamespaceAndPath("dragonhybrids", "hybrid_scale");
+
+    private static final ResourceLocation GAS_BREATH_ATTACK_ID =
+            ResourceLocation.fromNamespaceAndPath("bookofdragons", "gas_breath");
 
     private static final Map<String, Integer> SPECIES_COLORS = Map.ofEntries(
             Map.entry("nightfury", 0x6E7385),
@@ -205,11 +206,6 @@ public final class HybridHelper {
                 ? forcedAbilitySpecies
                 : rollWeightedSpecies(motherSpecies, fatherSpecies, random, false);
 
-        ResourceLocation resolvedBreathAttack = getBreathAttackId(breathSpecies);
-        if (GAS_BREATH_ATTACK_ID.equals(resolvedBreathAttack)) {
-            abilitySpecies = "hideouszippleback";
-        }
-
         double variance = ModConfig.HYBRID_SCALE_VARIANCE.get();
         float scale = 1.0f + (float) ((random.nextDouble() * 2.0 - 1.0) * variance);
         int rgb = computeBlendTint(motherSpecies, fatherSpecies, random);
@@ -233,13 +229,13 @@ public final class HybridHelper {
         return SPECIES_BREATH_ATTACKS.get(normalized);
     }
 
-    public static FaunaAbility createAbilityForSpecies(String speciesKey) {
+    public static FaunaAbility createAbilityForSpecies(DragonBase dragon, String speciesKey) {
         String normalized = HybridData.rawPath(speciesKey).replace("_", "");
         return switch (normalized) {
             case "nightfury" -> new LightningStrikeAbility();
-            case "deadlynadder" -> new SpikeBarrageAbility();
+            case "deadlynadder" -> (dragon instanceof DeadlynadderEntity) ? new SpikeBarrageAbility() : null;
             case "monstrousnightmare" -> new SelfImmolationAbility();
-            case "hideouszippleback" -> new GasIgniteAbility();
+            case "hideouszippleback" -> null; // Only granted when breath is gas_breath
             case "skrill" -> new LightningShieldAbility();
             case "speedstinger" -> new StingAbility();
             default -> null;
@@ -295,15 +291,13 @@ public final class HybridHelper {
             return;
         }
 
-        // 1. Apply inherited ranged breath attack to OmniAttackHandler cleanly
+        // 1. Apply inherited ranged breath attack
         String breathSource = data.effectiveBreathSpecies();
         ResourceLocation targetAttackId = getBreathAttackId(breathSource);
         if (targetAttackId != null && dragon.componentRegistry != null) {
             OmniAttackHandler rangedHandler = dragon.componentRegistry.get(OmniAttackHandler.class);
             if (rangedHandler != null) {
-                String side = dragon.level().isClientSide() ? "CLIENT" : "SERVER";
-                ResourceLocation beforeId = rangedHandler.getAttackId();
-                boolean changed = !targetAttackId.equals(beforeId);
+                boolean changed = !targetAttackId.equals(rangedHandler.getAttackId());
                 if (changed) {
                     resetActiveBreathState(rangedHandler);
                     rangedHandler.setAttackId(targetAttackId);
@@ -314,19 +308,27 @@ public final class HybridHelper {
                             rangedHandler.setCurrentFuel(maxFuel);
                         }
                     }
-                    System.out.println("[DragonHybrids Debug][" + side + "] entity=" + dragon.getId()
-                            + " breathSpecies=" + breathSource
-                            + " target=" + targetAttackId
-                            + " before=" + beforeId
-                            + " after=" + rangedHandler.getAttackId());
                 }
             }
         }
 
-        // 2. If breath is gas_breath, special ability MUST always be GasIgniteAbility
-        FaunaAbility desiredAbility = GAS_BREATH_ATTACK_ID.equals(targetAttackId)
-                ? new GasIgniteAbility()
-                : createAbilityForSpecies(data.effectiveAbilitySpecies());
+        // 2. Enforce pairing rules:
+        //    - gas_breath ALWAYS pairs with GasIgniteAbility
+        //    - SpikeBarrageAbility ONLY works on a DeadlynadderEntity body
+        FaunaAbility desiredAbility;
+        if (GAS_BREATH_ATTACK_ID.equals(targetAttackId)) {
+            desiredAbility = new GasIgniteAbility();
+        } else {
+            String primaryAbilitySpecies = data.effectiveAbilitySpecies();
+            desiredAbility = createAbilityForSpecies(dragon, primaryAbilitySpecies);
+
+            if (desiredAbility == null && HybridData.rawPath(primaryAbilitySpecies).replace("_", "").equals("deadlynadder")) {
+                String fallbackSpecies = primaryAbilitySpecies.equals(data.motherSpecies())
+                        ? data.fatherSpecies()
+                        : data.motherSpecies();
+                desiredAbility = createAbilityForSpecies(dragon, fallbackSpecies);
+            }
+        }
 
         FaunaAbility currentAbility = dragon.getSecondaryAbility();
         boolean alreadyMatches = (desiredAbility == null && currentAbility == null)
@@ -339,7 +341,7 @@ public final class HybridHelper {
             dragon.setSecondaryAbility(desiredAbility);
         }
 
-        // 3. Ensure Nightmare immolation flag only stays true when SelfImmolationAbility is actually active
+        // 3. Keep Nightmare immolation flag synced with active SelfImmolationAbility
         if (dragon instanceof MonstrousnightmareEntity nightmare) {
             boolean immolationActive = dragon.getSecondaryAbility() instanceof SelfImmolationAbility act && act.isActive();
             if (nightmare.isSelfImmolating() != immolationActive) {
@@ -384,8 +386,9 @@ public final class HybridHelper {
 
         applyInheritedBreathAndAbility(dragon, data);
 
-        if (!dragon.hasCustomName()) {
-            dragon.setCustomName(Component.literal(data.hybridSpeciesName()));
+        // Register UUID -> hybrid species name so Dragon Bonds and Book of Dragons show it as the species
+        if (dragon.level() instanceof ServerLevel serverLevel) {
+            HybridNameRegistry.register(serverLevel.getServer(), dragon.getUUID(), data.hybridSpeciesName());
         }
 
         HybridNetwork.syncToTracking(dragon, data);
