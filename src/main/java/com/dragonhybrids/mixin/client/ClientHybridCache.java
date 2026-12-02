@@ -1,4 +1,4 @@
-package com.dragonhybrids.client;
+package com.dragonhybrids.mixin.client;
 
 import com.dragonhybrids.data.HybridAttachments;
 import com.dragonhybrids.data.HybridData;
