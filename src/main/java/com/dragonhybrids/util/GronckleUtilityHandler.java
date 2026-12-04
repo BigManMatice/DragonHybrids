@@ -77,6 +77,15 @@ public final class GronckleUtilityHandler {
     private static final Map<BlockPos, Float> BORE_PROGRESS = new ConcurrentHashMap<>();
 
     private GronckleUtilityHandler() {}
+    private static boolean hasRattlestaffInOffhand(Player player) {
+        if (player == null) return false;
+        ItemStack off = player.getOffhandItem();
+        if (off.isEmpty()) return false;
+        String clsName = off.getItem().getClass().getName().toLowerCase(Locale.ROOT);
+        if (clsName.contains("rattlestaff") || clsName.contains("rattle_staff")) return true;
+        ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(off.getItem());
+        return id != null && (id.getPath().contains("rattlestaff") || id.getPath().contains("rattle_staff"));
+    }
 
     public static boolean isGronckleOrHybrid(DragonBase dragon, HybridData data) {
         if (dragon instanceof GronckleEntity) {
@@ -103,8 +112,29 @@ public final class GronckleUtilityHandler {
         }
     }
 
-    public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
-        // Handled in handleDragonInteract & handleRattlestaffCycle
+            public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        if (event.getHand() != InteractionHand.MAIN_HAND) return;
+        if (!(event.getTarget() instanceof DragonBase dragon)) return;
+        Player player = event.getEntity();
+        if (!dragon.isTame() || !player.getUUID().equals(dragon.getOwnerUUID())) return;
+
+        HybridData data = dragon.getData(HybridAttachments.HYBRID_DATA);
+        if (!isGronckleOrHybrid(dragon, data)) return;
+
+        if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty() && hasRattlestaffInOffhand(player)) {
+            InteractionResult res = handleRattlestaffCycle(dragon, player);
+            if (res != null) {
+                event.setCanceled(true);
+                event.setCancellationResult(res);
+                return;
+            }
+        }
+
+        InteractionResult smeltRes = handleDragonInteract(dragon, player, event.getHand());
+        if (smeltRes != null) {
+            event.setCanceled(true);
+            event.setCancellationResult(smeltRes);
+        }
     }
 
     public static void handleBoreKeyToggle(ServerPlayer player, int targetEntityId) {
@@ -152,6 +182,10 @@ public final class GronckleUtilityHandler {
      * Cycles Stay -> Follow -> Roam -> Bore (3x4 Tunnel) when Shift + Right-Clicking a Gronckle/hybrid with a Rattle-Staff.
      */
     public static InteractionResult handleRattlestaffCycle(DragonBase dragon, Player player) {
+        if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || !hasRattlestaffInOffhand(player)) return null;
+        if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || !hasRattlestaffInOffhand(player)) return null;
+        if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || !hasRattlestaffInOffhand(player)) return null;
+        if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || !hasRattlestaffInOffhand(player)) return null;
         if (!dragon.isTame() || !player.getUUID().equals(dragon.getOwnerUUID())) return null;
         HybridData data = dragon.getData(HybridAttachments.HYBRID_DATA);
         if (!isGronckleOrHybrid(dragon, data)) return null;

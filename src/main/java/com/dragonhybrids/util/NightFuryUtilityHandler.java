@@ -48,6 +48,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.ArrayDeque;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -70,6 +71,15 @@ public final class NightFuryUtilityHandler {
     private record CaveNode(BlockPos pos, int depth) {}
 
     private NightFuryUtilityHandler() {}
+    private static boolean hasRattlestaffInOffhand(Player player) {
+        if (player == null) return false;
+        ItemStack off = player.getOffhandItem();
+        if (off.isEmpty()) return false;
+        String clsName = off.getItem().getClass().getName().toLowerCase(Locale.ROOT);
+        if (clsName.contains("rattlestaff") || clsName.contains("rattle_staff")) return true;
+        ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(off.getItem());
+        return id != null && (id.getPath().contains("rattlestaff") || id.getPath().contains("rattle_staff"));
+    }
 
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
         if (!(event.getTarget() instanceof Entity target)) return;
@@ -129,12 +139,11 @@ public final class NightFuryUtilityHandler {
         return cls.contains("avoid") || cls.contains("flee") || cls.contains("panic");
     }
 
-    public static InteractionResult handleInteract(Entity target, Player player, InteractionHand hand) {
+            public static InteractionResult handleInteract(Entity target, Player player, InteractionHand hand) {
         if (!(target instanceof net.magister.bookofdragons.entity.base.dragon.DragonBase dragon)) return null;
         if (hand != InteractionHand.MAIN_HAND) return null;
-        if (!dragon.isTame() || !player.getUUID().equals(dragon.getOwnerUUID())) return null;
-
-        HybridData data = dragon.getData(HybridAttachments.HYBRID_DATA);
+        if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || !hasRattlestaffInOffhand(player)) return null;
+        if (!dragon.isTame() || !player.getUUID().equals(dragon.getOwnerUUID())) return null;        HybridData data = dragon.getData(HybridAttachments.HYBRID_DATA);
         if (!isNightFuryOrHybrid(dragon, data)) return null;
 
         ItemStack held = player.getItemInHand(hand);

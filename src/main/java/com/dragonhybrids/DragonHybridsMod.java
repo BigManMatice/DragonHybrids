@@ -30,8 +30,10 @@ public class DragonHybridsMod {
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.GronckleUtilityHandler::onEntityLeaveLevel);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.NightmareUtilityHandler::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.NightmareUtilityHandler::onEntityLeaveLevel);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.ZipplebackUtilityHandler::onEntityLeaveLevel);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.NightFuryUtilityHandler::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.CaveCompanionHandler::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.ZipplebackUtilityHandler::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.CaveCompanionHandler::onLevelTickPost);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.CaveCompanionHandler::onEntityLeaveLevel);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.CaveCompanionHandler::onLivingDeath);
