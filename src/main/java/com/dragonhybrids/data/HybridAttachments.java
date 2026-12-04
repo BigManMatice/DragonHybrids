@@ -15,5 +15,11 @@ public final class HybridAttachments {
                     .serialize(HybridData.CODEC)
                     .build());
 
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<OreWatchlistData>> ORE_WATCHLIST =
+            ATTACHMENT_TYPES.register("ore_watchlist", () -> AttachmentType.builder(() -> OreWatchlistData.EMPTY)
+                    .serialize(OreWatchlistData.CODEC)
+                    .copyOnDeath()
+                    .build());
+
     private HybridAttachments() {}
 }

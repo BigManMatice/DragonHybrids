@@ -38,6 +38,7 @@ public final class HybridNetwork {
                 ToggleCaveLanternPayload.STREAM_CODEC,
                 HybridNetwork::handleToggleCaveLanternOnServer
         );
+        registrar.playToServer(ToggleGronckleBorePayload.TYPE, ToggleGronckleBorePayload.STREAM_CODEC, (payload, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer sp) com.dragonhybrids.util.GronckleUtilityHandler.handleBoreKeyToggle(sp, payload.targetEntityId()); }));
         registrar.playToServer(DismountShoulderDragonPayload.TYPE, DismountShoulderDragonPayload.STREAM_CODEC, (payload, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer sp) com.dragonhybrids.util.CaveCompanionHandler.dismountShoulderDragonToWorld(sp); }));
     }
 

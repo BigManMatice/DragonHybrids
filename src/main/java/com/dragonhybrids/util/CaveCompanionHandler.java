@@ -2,6 +2,12 @@ package com.dragonhybrids.util;
 
 import com.dragonhybrids.data.HybridAttachments;
 import com.dragonhybrids.data.HybridData;
+import com.dragonhybrids.data.OreWatchlistData;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import com.dragonhybrids.data.OreWatchlistData;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import com.dragonhybrids.network.HybridNetwork;
 import net.magister.bookofdragons.entity.base.dragon.DragonBase;
 import net.magister.bookofdragons.entity.custom.dragon.HobgobblerEntity;
@@ -548,7 +554,7 @@ public final class CaveCompanionHandler {
             BlockState state = level.getBlockState(pos);
             if (state.is(Blocks.LAVA) && foundLava == null) {
                 foundLava = pos.immutable();
-            } else if (isHighTierOre(state) && isExposedToAir(level, pos)) {
+            } else if (isWatchedOre(player, state) && isExposedToAir(level, pos)) {
                 foundOre = pos.immutable();
                 foundOreState = state;
                 break;
@@ -587,5 +593,16 @@ public final class CaveCompanionHandler {
                 || level.getBlockState(pos.south()).isAir()
                 || level.getBlockState(pos.east()).isAir()
                 || level.getBlockState(pos.west()).isAir();
+    }
+
+    public static boolean isWatchedOre(ServerPlayer player, BlockState state) {
+        OreWatchlistData watchlist = player.getData(HybridAttachments.ORE_WATCHLIST);
+        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        if (!watchlist.isEmpty()) {
+            return watchlist.contains(blockId);
+        }
+        return state.is(BlockTags.DIAMOND_ORES)
+                || state.is(BlockTags.EMERALD_ORES)
+                || state.is(Blocks.ANCIENT_DEBRIS);
     }
 }

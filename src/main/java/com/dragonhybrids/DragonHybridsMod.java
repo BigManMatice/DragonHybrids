@@ -26,6 +26,8 @@ public class DragonHybridsMod {
 
         NeoForge.EVENT_BUS.register(new HybridLifecycleEvents());
         NeoForge.EVENT_BUS.addListener(DragonHybridsCommand::register);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.GronckleUtilityHandler::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.GronckleUtilityHandler::onEntityLeaveLevel);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.CaveCompanionHandler::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.CaveCompanionHandler::onLevelTickPost);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.CaveCompanionHandler::onEntityLeaveLevel);

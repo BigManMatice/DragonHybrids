@@ -16,6 +16,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 public final class CaveLanternKeyHandler {
+    public static final KeyMapping GRONCKLE_BORE_KEY = new KeyMapping("key.dragonhybrids.gronckle_bore", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.dragonhybrids");
     public static final KeyMapping CAVE_LANTERN_KEY = new KeyMapping(
             "key.dragonhybrids.cave_lantern",
             InputConstants.Type.KEYSYM,
@@ -30,6 +31,7 @@ public final class CaveLanternKeyHandler {
         @SubscribeEvent
         public static void registerKeys(RegisterKeyMappingsEvent event) {
             event.register(CAVE_LANTERN_KEY);
+            event.register(GRONCKLE_BORE_KEY);
         }
     }
 
@@ -40,6 +42,7 @@ public final class CaveLanternKeyHandler {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.level == null) return;
 
+            while (GRONCKLE_BORE_KEY.consumeClick()) { int targetId = -1; if (mc.player.getVehicle() instanceof DragonBase ridden) { targetId = ridden.getId(); } else if (mc.hitResult instanceof EntityHitResult ehr && ehr.getEntity() instanceof DragonBase looked) { targetId = looked.getId(); } PacketDistributor.sendToServer(new com.dragonhybrids.network.ToggleGronckleBorePayload(targetId)); }
             while (CAVE_LANTERN_KEY.consumeClick()) {
                 int targetId = -1;
                 if (mc.hitResult instanceof EntityHitResult ehr && ehr.getEntity() instanceof DragonBase dragon) {

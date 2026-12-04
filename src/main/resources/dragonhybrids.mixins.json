@@ -5,7 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BreedingMixin",
-    "DragonBaseTickMixin",
+    "DragonBaseTickMixin", "DragonBaseInteractMixin", "RattlestaffBoreMixin",
     "PlayerShoulderDragonMixin",
     "PlayerShoulderAccessor",
     "DragonEggMixin",
