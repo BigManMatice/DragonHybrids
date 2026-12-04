@@ -81,14 +81,33 @@ public final class DragonHybridsCommand {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
 
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("dragonhybrids")
-                .requires(src -> src.hasPermission(2))
-                .then(Commands.literal("bore").executes(GronckleUtilityHandler::toggleBoreCommand))
+                .then(Commands.literal("bore")
+                        .requires(src -> src.hasPermission(2))
+                        .executes(GronckleUtilityHandler::toggleBoreCommand))
                 .then(Commands.literal("dump")
+                        .requires(src -> src.hasPermission(2))
                         .executes(DragonHybridsCommand::dumpNearestDragon))
                 .then(buildWatchlistCommand())
-                .then(buildSpawnCommand());
+                .then(buildSpawnCommand()
+                        .requires(src -> src.hasPermission(2)));
+
+        LiteralArgumentBuilder<CommandSourceStack> standaloneWatchlist = Commands.literal("watchlist")
+                .requires(src -> true)
+                .then(Commands.literal("add")
+                        .then(Commands.argument("ore_block", ResourceLocationArgument.id())
+                                .suggests(WATCHABLE_ORE_SUGGESTIONS)
+                                .executes(DragonHybridsCommand::addWatchlistOre)))
+                .then(Commands.literal("remove")
+                        .then(Commands.argument("ore_block", ResourceLocationArgument.id())
+                                .suggests(PLAYER_WATCHLIST_SUGGESTIONS)
+                                .executes(DragonHybridsCommand::removeWatchlistOre)))
+                .then(Commands.literal("list")
+                        .executes(DragonHybridsCommand::listWatchlistOres))
+                .then(Commands.literal("clear")
+                        .executes(DragonHybridsCommand::clearWatchlistOres));
 
         dispatcher.register(root);
+        dispatcher.register(standaloneWatchlist);
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> buildWatchlistCommand() {
