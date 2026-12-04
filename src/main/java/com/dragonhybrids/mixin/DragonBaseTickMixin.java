@@ -3,6 +3,7 @@ package com.dragonhybrids.mixin;
 import com.dragonhybrids.data.HybridAttachments;
 import com.dragonhybrids.data.HybridData;
 import com.dragonhybrids.network.HybridNetwork;
+import com.dragonhybrids.util.CaveCompanionHandler;
 import com.dragonhybrids.util.HybridHelper;
 import net.magister.bookofdragons.entity.ability.LightningShieldAbility;
 import net.magister.bookofdragons.entity.ability.SelfImmolationAbility;
@@ -23,14 +24,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class DragonBaseTickMixin {
 
     @Inject(method = "tickHost", at = @At("TAIL"))
-    private void dragonhybrids$tickHybridAbilitiesAndVisuals(CallbackInfo ci) {
+    private void dragonhybrids$tickHybridAndCaveCompanion(CallbackInfo ci) {
         DragonBase self = (DragonBase) (Object) this;
         HybridData data = self.getData(HybridAttachments.HYBRID_DATA);
+        Level level = self.level();
+
+        if (!level.isClientSide()) {
+            CaveCompanionHandler.tickServer(self, data);
+        } else {
+            CaveCompanionHandler.tickClient(self, data);
+        }
+
         if (!data.isHybrid()) {
             return;
         }
 
-        Level level = self.level();
         if (!level.isClientSide()) {
             if (self.tickCount <= 5 || self.tickCount % 40 == 0) {
                 HybridHelper.applyInheritedBreathAndAbility(self, data);
@@ -39,7 +47,6 @@ public abstract class DragonBaseTickMixin {
 
             FaunaAbility ability = self.getSecondaryAbility();
 
-            // Auto-deactivate Self-Immolation when incapacitated or dismounted without a live combat target
             if (ability instanceof SelfImmolationAbility && ability.isActive()) {
                 boolean noRiderOrTarget = self.getControllingPassenger() == null && self.engagedTarget() == null;
                 if (self.isIncapacitated() || noRiderOrTarget) {
@@ -67,7 +74,6 @@ public abstract class DragonBaseTickMixin {
                 HybridNetwork.syncToTracking(self, updated);
             }
         } else {
-            // Client receives breath/ability state via SyncHybridPayload; only render client-side auras here
             if (data.activeVisualState() == HybridData.VISUAL_LIGHTNING_SHIELD && !(self instanceof SkrillEntity)) {
                 spawnAuraParticles(self, level, ParticleTypes.ELECTRIC_SPARK, 4);
             }

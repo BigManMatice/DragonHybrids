@@ -6,6 +6,8 @@
   "mixins": [
     "BreedingMixin",
     "DragonBaseTickMixin",
+    "PlayerShoulderDragonMixin",
+    "PlayerShoulderAccessor",
     "DragonEggMixin",
     "EntityTypeNameMixin",
     "SpikeBarrageAbilityMixin",

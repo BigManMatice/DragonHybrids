@@ -26,6 +26,11 @@ public class DragonHybridsMod {
 
         NeoForge.EVENT_BUS.register(new HybridLifecycleEvents());
         NeoForge.EVENT_BUS.addListener(DragonHybridsCommand::register);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.CaveCompanionHandler::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.CaveCompanionHandler::onLevelTickPost);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.CaveCompanionHandler::onEntityLeaveLevel);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.CaveCompanionHandler::onLivingDeath);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.CaveCompanionHandler::onPlayerLoggedOut);
 
         LOGGER.info("DragonHybrids initialized for NeoForge 1.21.1 (DragonBond + Book of Dragons)");
     }

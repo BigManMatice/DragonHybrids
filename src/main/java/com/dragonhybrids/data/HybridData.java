@@ -18,16 +18,32 @@ public record HybridData(
         int generation,
         float scaleMultiplier,
         int blendTintRgb,
-        int activeVisualState
+        int activeVisualState,
+        boolean caveLantern
 ) {
     public static final int VISUAL_NONE = 0;
     public static final int VISUAL_IMMOLATION = 1;
     public static final int VISUAL_LIGHTNING_SHIELD = 2;
 
-    public static final HybridData NONE = new HybridData(false, "", "", "", "", "", 0, 1.0f, 0xFFFFFF, VISUAL_NONE);
+    public static final HybridData NONE = new HybridData(false, "", "", "", "", "", 0, 1.0f, 0xFFFFFF, VISUAL_NONE, false);
+
+    public HybridData(
+            boolean isHybrid,
+            String motherSpecies,
+            String fatherSpecies,
+            String resolvedSpecies,
+            String breathSpecies,
+            String abilitySpecies,
+            int generation,
+            float scaleMultiplier,
+            int blendTintRgb,
+            int activeVisualState
+    ) {
+        this(isHybrid, motherSpecies, fatherSpecies, resolvedSpecies, breathSpecies, abilitySpecies,
+                generation, scaleMultiplier, blendTintRgb, activeVisualState, false);
+    }
 
     private static final Map<String, String> PORTMANTEAUS = Map.ofEntries(
-            // Night Fury mother
             Map.entry("nightfury+deadlynadder", "Nightnadder"),
             Map.entry("nightfury+monstrousnightmare", "Nightmarefury"),
             Map.entry("nightfury+gronckle", "Nightgronckle"),
@@ -37,8 +53,6 @@ public record HybridData(
             Map.entry("nightfury+speedstinger", "Stingerfury"),
             Map.entry("nightfury+terribleterror", "Terrorfury"),
             Map.entry("nightfury+hobgobbler", "Hobfury"),
-
-            // Deadly Nadder mother
             Map.entry("deadlynadder+nightfury", "Deadlyfury"),
             Map.entry("deadlynadder+monstrousnightmare", "Nightnadder"),
             Map.entry("deadlynadder+gronckle", "Groncklenadder"),
@@ -48,8 +62,6 @@ public record HybridData(
             Map.entry("deadlynadder+speedstinger", "Stingernadder"),
             Map.entry("deadlynadder+terribleterror", "Terrornadder"),
             Map.entry("deadlynadder+hobgobbler", "Hobnadder"),
-
-            // Monstrous Nightmare mother
             Map.entry("monstrousnightmare+nightfury", "Monstrousfury"),
             Map.entry("monstrousnightmare+deadlynadder", "Monstrousnadder"),
             Map.entry("monstrousnightmare+gronckle", "Groncklemare"),
@@ -59,8 +71,6 @@ public record HybridData(
             Map.entry("monstrousnightmare+speedstinger", "Stingermare"),
             Map.entry("monstrousnightmare+terribleterror", "Terrormare"),
             Map.entry("monstrousnightmare+hobgobbler", "Hobmare"),
-
-            // Gronckle mother
             Map.entry("gronckle+nightfury", "Groncklefury"),
             Map.entry("gronckle+deadlynadder", "Naddergonck"),
             Map.entry("gronckle+monstrousnightmare", "Nightgronck"),
@@ -70,8 +80,6 @@ public record HybridData(
             Map.entry("gronckle+speedstinger", "Stingergronck"),
             Map.entry("gronckle+terribleterror", "Terrorgronck"),
             Map.entry("gronckle+hobgobbler", "Hobgronckle"),
-
-            // Hideous Zippleback mother
             Map.entry("hideouszippleback+nightfury", "Hideousfury"),
             Map.entry("hideouszippleback+deadlynadder", "Hideousnadder"),
             Map.entry("hideouszippleback+monstrousnightmare", "Hideousmare"),
@@ -81,8 +89,6 @@ public record HybridData(
             Map.entry("hideouszippleback+speedstinger", "Stingerback"),
             Map.entry("hideouszippleback+terribleterror", "Terrorback"),
             Map.entry("hideouszippleback+hobgobbler", "Hobzipple"),
-
-            // Skrill mother
             Map.entry("skrill+nightfury", "Nightskrill"),
             Map.entry("skrill+deadlynadder", "Nadderskrill"),
             Map.entry("skrill+monstrousnightmare", "Nightmareskrill"),
@@ -92,8 +98,6 @@ public record HybridData(
             Map.entry("skrill+speedstinger", "Stingerskrill"),
             Map.entry("skrill+terribleterror", "Terrorskrill"),
             Map.entry("skrill+hobgobbler", "Hobskrill"),
-
-            // Whispering Death mother
             Map.entry("whisperingdeath+nightfury", "Nightwhisper"),
             Map.entry("whisperingdeath+deadlynadder", "Nadderdeath"),
             Map.entry("whisperingdeath+monstrousnightmare", "Nightmaredeath"),
@@ -103,8 +107,6 @@ public record HybridData(
             Map.entry("whisperingdeath+speedstinger", "Stingerdeath"),
             Map.entry("whisperingdeath+terribleterror", "Terrordeath"),
             Map.entry("whisperingdeath+hobgobbler", "Hobwhisper"),
-
-            // Speed Stinger mother
             Map.entry("speedstinger+nightfury", "Nightstinger"),
             Map.entry("speedstinger+deadlynadder", "Nadderstinger"),
             Map.entry("speedstinger+monstrousnightmare", "Nightmarestinger"),
@@ -114,8 +116,6 @@ public record HybridData(
             Map.entry("speedstinger+whisperingdeath", "Whisperstinger"),
             Map.entry("speedstinger+terribleterror", "Terrorstinger"),
             Map.entry("speedstinger+hobgobbler", "Hobstinger"),
-
-            // Terrible Terror mother
             Map.entry("terribleterror+nightfury", "Nightterror"),
             Map.entry("terribleterror+deadlynadder", "Nadderterror"),
             Map.entry("terribleterror+monstrousnightmare", "Nightmareterror"),
@@ -125,8 +125,6 @@ public record HybridData(
             Map.entry("terribleterror+whisperingdeath", "Whisperterror"),
             Map.entry("terribleterror+speedstinger", "Stingerterror"),
             Map.entry("terribleterror+hobgobbler", "Hobterror"),
-
-            // Hobgobbler mother
             Map.entry("hobgobbler+nightfury", "Nightgobbler"),
             Map.entry("hobgobbler+deadlynadder", "Naddergobbler"),
             Map.entry("hobgobbler+monstrousnightmare", "Nightmaregobbler"),
@@ -148,7 +146,8 @@ public record HybridData(
             Codec.INT.fieldOf("generation").forGetter(HybridData::generation),
             Codec.FLOAT.fieldOf("scale_multiplier").forGetter(HybridData::scaleMultiplier),
             Codec.INT.fieldOf("blend_tint_rgb").forGetter(HybridData::blendTintRgb),
-            Codec.INT.optionalFieldOf("active_visual_state", VISUAL_NONE).forGetter(HybridData::activeVisualState)
+            Codec.INT.optionalFieldOf("active_visual_state", VISUAL_NONE).forGetter(HybridData::activeVisualState),
+            Codec.BOOL.optionalFieldOf("cave_lantern", false).forGetter(HybridData::caveLantern)
     ).apply(instance, HybridData::new));
 
     public static final StreamCodec<FriendlyByteBuf, HybridData> STREAM_CODEC = StreamCodec.of(
@@ -163,6 +162,7 @@ public record HybridData(
                 buf.writeFloat(data.scaleMultiplier());
                 buf.writeInt(data.blendTintRgb());
                 buf.writeVarInt(data.activeVisualState());
+                buf.writeBoolean(data.caveLantern());
             },
             buf -> new HybridData(
                     buf.readBoolean(),
@@ -174,29 +174,27 @@ public record HybridData(
                     buf.readVarInt(),
                     buf.readFloat(),
                     buf.readInt(),
-                    buf.readVarInt()
+                    buf.readVarInt(),
+                    buf.readBoolean()
             )
     );
 
     public HybridData withActiveVisualState(int newVisualState) {
         return new HybridData(
-                isHybrid,
-                motherSpecies,
-                fatherSpecies,
-                resolvedSpecies,
-                breathSpecies,
-                abilitySpecies,
-                generation,
-                scaleMultiplier,
-                blendTintRgb,
-                newVisualState
+                isHybrid, motherSpecies, fatherSpecies, resolvedSpecies, breathSpecies,
+                abilitySpecies, generation, scaleMultiplier, blendTintRgb, newVisualState, caveLantern
+        );
+    }
+
+    public HybridData withCaveLantern(boolean enabled) {
+        return new HybridData(
+                isHybrid, motherSpecies, fatherSpecies, resolvedSpecies, breathSpecies,
+                abilitySpecies, generation, scaleMultiplier, blendTintRgb, activeVisualState, enabled
         );
     }
 
     public String secondarySpecies() {
-        if (!isHybrid) {
-            return resolvedSpecies;
-        }
+        if (!isHybrid) return resolvedSpecies;
         String resNorm = rawPath(resolvedSpecies).replace("_", "");
         String momNorm = rawPath(motherSpecies).replace("_", "");
         return resNorm.equals(momNorm) ? fatherSpecies : motherSpecies;
@@ -211,16 +209,12 @@ public record HybridData(
     }
 
     public String hybridSpeciesName() {
-        if (!isHybrid) {
-            return shortName(resolvedSpecies);
-        }
+        if (!isHybrid) return shortName(resolvedSpecies);
         return portmanteau(motherSpecies, fatherSpecies);
     }
 
     public String displayLineage() {
-        if (!isHybrid) {
-            return "Purebred";
-        }
+        if (!isHybrid) return "Purebred";
         return hybridSpeciesName() + " (" + shortName(motherSpecies) + " x " + shortName(fatherSpecies) + ", Gen " + generation + ")";
     }
 
@@ -231,9 +225,7 @@ public record HybridData(
         if (mPath.equals(fPath)) return shortName(motherSpecies);
 
         String mapped = PORTMANTEAUS.get(mPath + "+" + fPath);
-        if (mapped != null) {
-            return mapped;
-        }
+        if (mapped != null) return mapped;
 
         int mCut = Math.max(3, (int) Math.ceil(mPath.length() * 0.55));
         int fCut = Math.min(fPath.length() - 3, (int) Math.floor(fPath.length() * 0.45));

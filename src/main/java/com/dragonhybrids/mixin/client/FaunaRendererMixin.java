@@ -164,6 +164,48 @@ public abstract class FaunaRendererMixin<T extends FaunaBase> {
         ci.cancel();
     }
 
+        @Unique
+    private static final ThreadLocal<Float> DRAGONHYBRIDS_SAVED_JAW_ROTX = new ThreadLocal<>();
+
+    @Inject(
+            method = "renderRecursively(Lnet/magister/liberanimalium/render/RenderContext;Lnet/magister/liberanimalium/anim/core/rig/Bone;Z)V",
+            at = @At("HEAD")
+    )
+    private void dragonhybrids$openJawForCaveLantern(
+            RenderContext<T> context,
+            Bone bone,
+            boolean isReRender,
+            CallbackInfo ci
+    ) {
+        if (isReRender || !(context.animatable() instanceof DragonBase dragon)) return;
+        HybridData data = dragon.getData(HybridAttachments.HYBRID_DATA);
+        if (data == null || !data.caveLantern()) return;
+
+        String boneName = bone.getName() != null ? bone.getName().toLowerCase(Locale.ROOT) : "";
+        if (boneName.contains("jaw")) {
+            DRAGONHYBRIDS_SAVED_JAW_ROTX.set(bone.getRotX());
+            float subtleFlicker = 0.035f * Mth.sin((dragon.tickCount + context.partialTick()) * 0.25f);
+            bone.setRotX(bone.getRotX() + 0.42f + subtleFlicker);
+        }
+    }
+
+    @Inject(
+            method = "renderRecursively(Lnet/magister/liberanimalium/render/RenderContext;Lnet/magister/liberanimalium/anim/core/rig/Bone;Z)V",
+            at = @At("RETURN")
+    )
+    private void dragonhybrids$restoreJawAfterCaveLantern(
+            RenderContext<T> context,
+            Bone bone,
+            boolean isReRender,
+            CallbackInfo ci
+    ) {
+        Float saved = DRAGONHYBRIDS_SAVED_JAW_ROTX.get();
+        if (saved != null) {
+            DRAGONHYBRIDS_SAVED_JAW_ROTX.remove();
+            bone.setRotX(saved);
+        }
+    }
+
     @Inject(
             method = "applyLayers(Lnet/magister/liberanimalium/render/RenderContext;)V",
             at = @At("TAIL")

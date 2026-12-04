@@ -4,6 +4,7 @@ import com.dragonhybrids.client.ClientHybridCache;
 import com.dragonhybrids.data.HybridAttachments;
 import com.dragonhybrids.data.HybridData;
 import com.dragonhybrids.data.HybridNameRegistry;
+import com.dragonhybrids.util.CaveCompanionHandler;
 import com.dragonhybrids.util.HybridHelper;
 import net.magister.bookofdragons.entity.base.dragon.DragonBase;
 import net.minecraft.server.MinecraftServer;
@@ -32,6 +33,20 @@ public final class HybridNetwork {
                 SyncHybridNamesPayload.STREAM_CODEC,
                 HybridNetwork::handleSyncNamesOnClient
         );
+        registrar.playToServer(
+                ToggleCaveLanternPayload.TYPE,
+                ToggleCaveLanternPayload.STREAM_CODEC,
+                HybridNetwork::handleToggleCaveLanternOnServer
+        );
+        registrar.playToServer(DismountShoulderDragonPayload.TYPE, DismountShoulderDragonPayload.STREAM_CODEC, (payload, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer sp) com.dragonhybrids.util.CaveCompanionHandler.dismountShoulderDragonToWorld(sp); }));
+    }
+
+    private static void handleToggleCaveLanternOnServer(ToggleCaveLanternPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer serverPlayer) {
+                CaveCompanionHandler.handleToggleRequest(serverPlayer, payload.targetEntityId(), payload.shoulderPerchRequest());
+            }
+        });
     }
 
     private static void handleSyncOnClient(SyncHybridPayload payload, IPayloadContext context) {
