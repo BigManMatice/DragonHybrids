@@ -23,6 +23,7 @@ public final class HybridNetwork {
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
+        registrar.playToClient(NightFuryEchoPulsePayload.TYPE, NightFuryEchoPulsePayload.STREAM_CODEC, NightFuryEchoPulsePayload::handleClient);
         registrar.playToClient(
                 SyncHybridPayload.TYPE,
                 SyncHybridPayload.STREAM_CODEC,

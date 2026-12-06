@@ -15,6 +15,7 @@
   ],
   "client": [
     "client.FaunaRendererMixin",
+    "client.LightTextureMixin",
     "client.BondScreenMixin",
     "client.TrackerPageMixin",
     "client.DragonPageSpreadMixin",

@@ -77,14 +77,20 @@ public final class GronckleUtilityHandler {
     private static final Map<BlockPos, Float> BORE_PROGRESS = new ConcurrentHashMap<>();
 
     private GronckleUtilityHandler() {}
-    private static boolean hasRattlestaffInOffhand(Player player) {
+            private static boolean hasRattlestaffInOffhand(net.minecraft.world.entity.player.Player player) {
         if (player == null) return false;
-        ItemStack off = player.getOffhandItem();
+        net.minecraft.world.item.ItemStack off = player.getOffhandItem();
         if (off.isEmpty()) return false;
-        String clsName = off.getItem().getClass().getName().toLowerCase(Locale.ROOT);
+        String clsName = off.getItem().getClass().getName().toLowerCase(java.util.Locale.ROOT);
         if (clsName.contains("rattlestaff") || clsName.contains("rattle_staff")) return true;
-        ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(off.getItem());
+        net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(off.getItem());
         return id != null && (id.getPath().contains("rattlestaff") || id.getPath().contains("rattle_staff"));
+    }
+
+    private static boolean isRattlestaffAbilityTrigger(net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+        if (player == null || !player.isShiftKeyDown() || !hasRattlestaffInOffhand(player)) return false;
+        return hand == net.minecraft.world.InteractionHand.OFF_HAND
+                || (hand == net.minecraft.world.InteractionHand.MAIN_HAND && player.getMainHandItem().isEmpty());
     }
 
     public static boolean isGronckleOrHybrid(DragonBase dragon, HybridData data) {
@@ -182,7 +188,7 @@ public final class GronckleUtilityHandler {
      * Cycles Stay -> Follow -> Roam -> Bore (3x4 Tunnel) when Shift + Right-Clicking a Gronckle/hybrid with a Rattle-Staff.
      */
     public static InteractionResult handleRattlestaffCycle(DragonBase dragon, Player player) {
-        if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || !hasRattlestaffInOffhand(player)) return null;
+        if (!player.isShiftKeyDown() || !hasRattlestaffInOffhand(player)) return null;
         if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || !hasRattlestaffInOffhand(player)) return null;
         if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || !hasRattlestaffInOffhand(player)) return null;
         if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || !hasRattlestaffInOffhand(player)) return null;
