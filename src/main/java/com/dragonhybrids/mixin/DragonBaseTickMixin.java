@@ -32,6 +32,7 @@ public abstract class DragonBaseTickMixin {
         if (!level.isClientSide()) {
             CaveCompanionHandler.tickServer(self, data);
             com.dragonhybrids.util.GronckleUtilityHandler.tickServer(self, data);
+            com.dragonhybrids.util.DeadlynadderUtilityHandler.tickServer(self, data);
             com.dragonhybrids.util.NightmareUtilityHandler.tickServer(self, data);
             com.dragonhybrids.util.ZipplebackUtilityHandler.tickServer(self, data);
             com.dragonhybrids.util.NightFuryUtilityHandler.tickServer(self, data);
