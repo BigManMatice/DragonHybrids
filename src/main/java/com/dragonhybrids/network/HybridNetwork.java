@@ -30,6 +30,11 @@ public final class HybridNetwork {
                 NadderScentTrailPayload::handleClient
         );
         registrar.playToClient(
+                WhisperingDeathSonarPayload.TYPE,
+                WhisperingDeathSonarPayload.STREAM_CODEC,
+                WhisperingDeathSonarPayload::handleClient
+        );
+        registrar.playToClient(
                 SyncHybridPayload.TYPE,
                 SyncHybridPayload.STREAM_CODEC,
                 HybridNetwork::handleSyncOnClient

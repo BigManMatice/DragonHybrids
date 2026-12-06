@@ -48,6 +48,9 @@ public final class OffhandRattlestaffAbilityEvents {
 
         if (hand == InteractionHand.MAIN_HAND && !player.getMainHandItem().isEmpty()) return;
 
+        InteractionResult wd = WhisperingDeathUtilityHandler.handleInteract(target, player, hand);
+        if (wd != null && wd.consumesAction()) { event.setCancellationResult(wd); event.setCanceled(true); return; }
+
         InteractionResult nf = NightFuryUtilityHandler.handleInteract(target, player, hand);
         if (nf != null && nf.consumesAction()) {
             event.setCancellationResult(nf);
