@@ -2,6 +2,7 @@ package com.dragonhybrids.util;
 
 import com.dragonhybrids.DragonHybridsMod;
 import net.magister.bookofdragons.entity.base.dragon.DragonBase;
+import com.dragonhybrids.item.ScentSwabItem;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -20,11 +21,32 @@ public final class OffhandRattlestaffAbilityEvents {
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
         Player player = event.getEntity();
         InteractionHand hand = event.getHand();
-        if (player == null || !player.isShiftKeyDown()) return;
-        if (player.getOffhandItem().isEmpty()) return;
-        if (hand == InteractionHand.MAIN_HAND && !player.getMainHandItem().isEmpty()) return;
+        if (player == null) return;
 
         Entity target = event.getTarget();
+        boolean holdingSwab = player.getItemInHand(hand).getItem() instanceof ScentSwabItem;
+
+        // Scent Swabs work on any entity even without Shift or without a Rattle-Staff
+        if (holdingSwab) {
+            InteractionResult swabRes = DeadlynadderUtilityHandler.handleInteract(target, player, hand);
+            if (swabRes != null && swabRes.consumesAction()) {
+                event.setCancellationResult(swabRes);
+                event.setCanceled(true);
+                return;
+            }
+        }
+
+        if (!player.isShiftKeyDown()) return;
+        if (player.getOffhandItem().isEmpty()) return;
+
+        InteractionResult dn = DeadlynadderUtilityHandler.handleInteract(target, player, hand);
+        if (dn != null && dn.consumesAction()) {
+            event.setCancellationResult(dn);
+            event.setCanceled(true);
+            return;
+        }
+
+        if (hand == InteractionHand.MAIN_HAND && !player.getMainHandItem().isEmpty()) return;
 
         InteractionResult nf = NightFuryUtilityHandler.handleInteract(target, player, hand);
         if (nf != null && nf.consumesAction()) {

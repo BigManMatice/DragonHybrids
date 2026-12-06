@@ -1,6 +1,9 @@
 package com.dragonhybrids.mixin.client;
 
 
+
+import com.dragonhybrids.client.NadderScentClientRenderer;
+import net.magister.liberanimalium.anim.core.rig.Bone;
 import com.dragonhybrids.client.render.BonePoseSnapshot;
 import com.dragonhybrids.client.render.HeadAnchor;
 import com.dragonhybrids.client.render.TailAnchor;
@@ -105,6 +108,10 @@ public abstract class FaunaRendererMixin<T extends FaunaBase> {
             CallbackInfoReturnable<GpuSkin.Decline> cir
     ) {
         if (context.animatable() instanceof DragonBase dragon) {
+            if (NadderScentClientRenderer.getSniffAnimProgress(dragon.getId(), dragon.level().getGameTime(), context.partialTick()) >= 0.0f) {
+                cir.setReturnValue(GpuSkin.Decline.RE_RENDER);
+                return;
+            }
             HybridData data = dragon.getData(HybridAttachments.HYBRID_DATA);
             long gameTime = dragon.level().getGameTime();
             boolean echoActive = NightFuryUtilityHandler.isEchoAnimating(dragon.getId(), gameTime);
@@ -943,6 +950,61 @@ public abstract class FaunaRendererMixin<T extends FaunaBase> {
             HybridData data = dragon.getData(HybridAttachments.HYBRID_DATA);
             if (data.isHybrid()) {
                 context.setColor(1.0f, 1.0f, 1.0f, 1.0f);
+            }
+        }
+    }
+
+    @Unique
+    private static final ThreadLocal<Integer> DRAGONHYBRIDS_SNIFF_POSE_DEPTH = ThreadLocal.withInitial(() -> 0);
+
+    @Inject(
+            method = "renderRecursively(Lnet/magister/liberanimalium/render/RenderContext;Lnet/magister/liberanimalium/anim/core/rig/Bone;Z)V",
+            at = @At("HEAD")
+    )
+    private void dragonhybrids$pushNadderSniffBonePose(RenderContext<T> context, Bone bone, boolean isReRender, CallbackInfo ci) {
+        if (isReRender || !(context.animatable() instanceof DragonBase dragon) || context.poseStack() == null) return;
+        float progress = NadderScentClientRenderer.getSniffAnimProgress(dragon.getId(), dragon.level().getGameTime(), context.partialTick());
+        if (progress < 0.0f || bone == null || bone.getName() == null) return;
+
+        String name = bone.getName().toLowerCase(Locale.ROOT);
+        float time = (dragon.tickCount + context.partialTick());
+        float activeFade = Mth.clamp(Mth.sin(Math.min(1.0f, progress * 12.0f) * Mth.HALF_PI), 0.0f, 1.0f);
+
+        if (name.equals("head0") || name.equals("head")) {
+            // Upward sniffing pitch + rhythmic side-to-side scent-sampling sweep
+            float sniffPitch = (-0.22f + 0.07f * Mth.sin(time * 0.55f)) * activeFade;
+            float sniffYaw = (0.16f * Mth.sin(time * 0.22f)) * activeFade;
+            context.poseStack().pushPose();
+            context.poseStack().mulPose(com.mojang.math.Axis.XP.rotation(sniffPitch));
+            context.poseStack().mulPose(com.mojang.math.Axis.YP.rotation(sniffYaw));
+            DRAGONHYBRIDS_SNIFF_POSE_DEPTH.set(DRAGONHYBRIDS_SNIFF_POSE_DEPTH.get() + 1);
+        } else if (name.contains("neck")) {
+            float neckReach = (-0.08f + 0.03f * Mth.sin(time * 0.45f)) * activeFade;
+            context.poseStack().pushPose();
+            context.poseStack().mulPose(com.mojang.math.Axis.XP.rotation(neckReach));
+            DRAGONHYBRIDS_SNIFF_POSE_DEPTH.set(DRAGONHYBRIDS_SNIFF_POSE_DEPTH.get() + 1);
+        } else if (name.contains("jaw") || name.contains("mandible")) {
+            float sniffTwitch = (0.11f * Math.max(0.0f, Mth.sin(time * 0.75f))) * activeFade;
+            context.poseStack().pushPose();
+            context.poseStack().mulPose(com.mojang.math.Axis.XP.rotation(sniffTwitch));
+            DRAGONHYBRIDS_SNIFF_POSE_DEPTH.set(DRAGONHYBRIDS_SNIFF_POSE_DEPTH.get() + 1);
+        }
+    }
+
+    @Inject(
+            method = "renderRecursively(Lnet/magister/liberanimalium/render/RenderContext;Lnet/magister/liberanimalium/anim/core/rig/Bone;Z)V",
+            at = @At("RETURN")
+    )
+    private void dragonhybrids$popNadderSniffBonePose(RenderContext<T> context, Bone bone, boolean isReRender, CallbackInfo ci) {
+        int depth = DRAGONHYBRIDS_SNIFF_POSE_DEPTH.get();
+        if (depth > 0 && !isReRender && context.animatable() instanceof DragonBase dragon && bone != null && bone.getName() != null) {
+            float progress = NadderScentClientRenderer.getSniffAnimProgress(dragon.getId(), dragon.level().getGameTime(), context.partialTick());
+            String name = bone.getName().toLowerCase(Locale.ROOT);
+            if (progress >= 0.0f && (name.equals("head0") || name.equals("head") || name.contains("neck") || name.contains("jaw") || name.contains("mandible"))) {
+                DRAGONHYBRIDS_SNIFF_POSE_DEPTH.set(depth - 1);
+                if (context.poseStack() != null) {
+                    context.poseStack().popPose();
+                }
             }
         }
     }

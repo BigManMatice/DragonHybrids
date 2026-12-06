@@ -24,6 +24,7 @@ public class DragonHybridsMod {
         modContainer.registerConfig(Type.COMMON, ModConfig.SPEC);
 
         HybridAttachments.ATTACHMENT_TYPES.register(modEventBus);
+        com.dragonhybrids.item.ModItems.register(modEventBus);
         modEventBus.addListener(HybridNetwork::registerPayloads);
 
         NeoForge.EVENT_BUS.register(new HybridLifecycleEvents());
