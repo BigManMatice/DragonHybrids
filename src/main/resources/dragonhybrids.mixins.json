@@ -4,7 +4,7 @@
   "package": "com.dragonhybrids.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "BreedingMixin",
+    "FaunaTeammateMixin", "BreedingMixin",
     "DragonBaseTickMixin", "DragonBaseInteractMixin", "RattlestaffBoreMixin",
     "PlayerShoulderDragonMixin",
     "PlayerShoulderAccessor",
