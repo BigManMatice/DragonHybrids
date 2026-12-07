@@ -125,6 +125,7 @@ public final class NightmareUtilityHandler {
 
         HybridData data = dragon.getData(HybridAttachments.HYBRID_DATA);
         if (!isNightmareOrHybrid(dragon, data)) return null;
+        if (GronckleUtilityHandler.isGronckleOrHybrid(dragon, data)) return null;
 
         ItemStack held = player.getItemInHand(hand);
         if (held.isEmpty()) return null;

@@ -8,6 +8,7 @@ import net.magister.bookofdragons.entity.custom.dragon.GronckleEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,7 +27,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.TieredItem;
-import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import java.util.HashMap;
@@ -77,7 +77,7 @@ public final class GronckleUtilityHandler {
     private static final Map<BlockPos, Float> BORE_PROGRESS = new ConcurrentHashMap<>();
 
     private GronckleUtilityHandler() {}
-            private static boolean hasRattlestaffInOffhand(net.minecraft.world.entity.player.Player player) {
+        private static boolean hasRattlestaffInOffhand(net.minecraft.world.entity.player.Player player) {
         if (player == null) return false;
         net.minecraft.world.item.ItemStack off = player.getOffhandItem();
         if (off.isEmpty()) return false;
@@ -85,12 +85,6 @@ public final class GronckleUtilityHandler {
         if (clsName.contains("rattlestaff") || clsName.contains("rattle_staff")) return true;
         net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(off.getItem());
         return id != null && (id.getPath().contains("rattlestaff") || id.getPath().contains("rattle_staff"));
-    }
-
-    private static boolean isRattlestaffAbilityTrigger(net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
-        if (player == null || !player.isShiftKeyDown() || !hasRattlestaffInOffhand(player)) return false;
-        return hand == net.minecraft.world.InteractionHand.OFF_HAND
-                || (hand == net.minecraft.world.InteractionHand.MAIN_HAND && player.getMainHandItem().isEmpty());
     }
 
     public static boolean isGronckleOrHybrid(DragonBase dragon, HybridData data) {
@@ -118,7 +112,7 @@ public final class GronckleUtilityHandler {
         }
     }
 
-            public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+    public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
         if (!(event.getTarget() instanceof DragonBase dragon)) return;
         Player player = event.getEntity();
@@ -264,6 +258,7 @@ public final class GronckleUtilityHandler {
         }
 
         Level level = player.level();
+        if (dragon.isFood(held)) return null;
         ResolvedSmelt resolved = resolveSmeltForStack(level, held);
         if (resolved == null) {
             return null;
@@ -367,6 +362,7 @@ public final class GronckleUtilityHandler {
     }
 
     private static ResolvedSmelt resolveSmeltForStack(Level level, ItemStack stack) {
+        if (stack.has(DataComponents.FOOD) || isMeatOrFoodItem(stack)) return null;
         if (isToolOrArmor(stack)) {
             ResolvedSmelt toolOrArmorSmelt = resolveToolOrArmorSmelt(level, stack);
             if (toolOrArmorSmelt != null) {
@@ -378,7 +374,7 @@ public final class GronckleUtilityHandler {
                 .getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack.copyWithCount(1)), level);
         if (direct.isPresent()) {
             ItemStack res = direct.get().value().getResultItem(level.registryAccess());
-            if (!res.isEmpty()) {
+            if (!res.isEmpty() && !res.has(DataComponents.FOOD) && !isMeatOrFoodItem(res)) {
                 boolean isOreOrRaw = stack.is(Tags.Items.ORES)
                         || stack.is(Tags.Items.RAW_MATERIALS)
                         || isRawOrOreId(BuiltInRegistries.ITEM.getKey(stack.getItem()));
@@ -696,4 +692,20 @@ public final class GronckleUtilityHandler {
                 || state.is(Blocks.BLACKSTONE)
                 || state.is(Blocks.CALCITE);
     }
+
+    private static boolean isMeatItem(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return false;
+        if (stack.is(Tags.Items.FOODS_RAW_MEAT) || stack.is(Tags.Items.FOODS_COOKED_MEAT)) {
+            return true;
+        }
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (id == null) return false;
+        String path = id.getPath().toLowerCase(Locale.ROOT);
+        return path.contains("beef") || path.contains("pork") || path.contains("chicken")
+                || path.contains("mutton") || path.contains("rabbit") || path.contains("cod")
+                || path.contains("salmon") || path.contains("meat") || path.contains("steak")
+                || path.contains("chop") || path.contains("fish");
+    }
+
+    private static boolean isMeatOrFoodItem(ItemStack s) { if (s == null || s.isEmpty() || s.has(DataComponents.FOOD)) return true; if (s.is(Tags.Items.FOODS_RAW_MEAT) || s.is(Tags.Items.FOODS_COOKED_MEAT)) return true; String p = BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().toLowerCase(Locale.ROOT); return p.contains("beef") || p.contains("pork") || p.contains("chicken") || p.contains("mutton") || p.contains("rabbit") || p.contains("cod") || p.contains("salmon") || p.contains("meat") || p.contains("steak") || p.contains("chop") || p.contains("fish") || p.contains("flesh") || p.contains("cooked_"); }
 }
