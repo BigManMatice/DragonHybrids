@@ -5,11 +5,13 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
+
 
 public final class ModConfig {
     public static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     public static final ModConfigSpec SPEC;
-
+    private static final java.util.List<Double> ASSIGNED_WEIGHTS = new java.util.ArrayList<>();
     public static final ModConfigSpec.BooleanValue ENABLE_CROSS_BREEDING;
     public static final ModConfigSpec.BooleanValue ALLOW_HYBRID_OFFSPRING_TO_BREED;
     public static final ModConfigSpec.DoubleValue MOTHER_SPECIES_BIAS;
@@ -19,8 +21,30 @@ public final class ModConfig {
     public static final ModConfigSpec.BooleanValue ENABLE_TINT_BLENDING;
     public static final ModConfigSpec.BooleanValue ENABLE_TAIL_GRAFTING;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> BLACKLISTED_SPECIES;
-
+    private static final Random RANDOM = new Random();
     public static final Map<String, ModConfigSpec.DoubleValue> SPECIES_GENE_WEIGHTS = new LinkedHashMap<>();
+
+    private static double uniqueRandomWeight(double min, double max) {
+        double lo = Math.min(min, max);
+        double hi = Math.max(min, max);
+        for (int attempt = 0; attempt < 64; attempt++) {
+            double candidate = lo + (RANDOM.nextDouble() * (hi - lo));
+            boolean tooClose = false;
+            for (double existing : ASSIGNED_WEIGHTS) {
+                if (Math.abs(existing - candidate) < 0.01D) {
+                    tooClose = true;
+                    break;
+                }
+            }
+            if (!tooClose) {
+                ASSIGNED_WEIGHTS.add(candidate);
+                return candidate;
+            }
+        }
+        double fallback = lo + ((hi - lo) * ((ASSIGNED_WEIGHTS.size() + 1) / 16.0D));
+        ASSIGNED_WEIGHTS.add(fallback);
+        return fallback;
+    }
 
     static {
         BUILDER.push("breeding");
@@ -43,16 +67,16 @@ public final class ModConfig {
 
         BUILDER.push("gene_dominance_weights");
         BUILDER.comment("Unique relative gene strength for each dragon species. Higher values give a higher probability of passing down body build, fire breath, and special abilities.");
-        defineGeneWeight("nightfury", 1.50D, "Night Fury gene strength (Strike Class dominance)");
-        defineGeneWeight("skrill", 1.38D, "Skrill gene strength (Strike Class storm dominance)");
-        defineGeneWeight("monstrousnightmare", 1.26D, "Monstrous Nightmare gene strength (Stoker Class alpha dominance)");
-        defineGeneWeight("whisperingdeath", 1.18D, "Whispering Death gene strength (Boulder Class subterranean dominance)");
-        defineGeneWeight("hideouszippleback", 1.10D, "Hideous Zippleback gene strength (Mystery Class twin-head dominance)");
-        defineGeneWeight("deadlynadder", 1.00D, "Deadly Nadder gene strength (Tracker Class baseline)");
-        defineGeneWeight("gronckle", 0.92D, "Gronckle gene strength (Boulder Class heavy-plate genes)");
-        defineGeneWeight("speedstinger", 0.82D, "Speed Stinger gene strength (Sharp Class pack-runner genes)");
-        defineGeneWeight("terribleterror", 0.68D, "Terrible Terror gene strength (recessive small-frame genes)");
-        defineGeneWeight("hobgobbler", 0.58D, "Hobgobbler gene strength (most recessive small-frame genes)");
+        defineGeneWeight("nightfury", uniqueRandomWeight(1.45D, 1.85D), "Night Fury gene strength (Strike Class apex dominance [1.45 - 1.85])");
+        defineGeneWeight("skrill", uniqueRandomWeight(1.32D, 1.65D), "Skrill gene strength (Strike Class storm dominance [1.32 - 1.65])");
+        defineGeneWeight("monstrousnightmare", uniqueRandomWeight(1.20D, 1.48D), "Monstrous Nightmare gene strength (Stoker Class alpha dominance [1.20 - 1.48])");
+        defineGeneWeight("whisperingdeath", uniqueRandomWeight(1.12D, 1.36D), "Whispering Death gene strength (Boulder Class subterranean dominance [1.12 - 1.36])");
+        defineGeneWeight("hideouszippleback", uniqueRandomWeight(1.04D, 1.24D), "Hideous Zippleback gene strength (Mystery Class twin-head dominance [1.04 - 1.24])");
+        defineGeneWeight("deadlynadder", uniqueRandomWeight(0.95D, 1.12D), "Deadly Nadder gene strength (Tracker Class baseline [0.95 - 1.12])");
+        defineGeneWeight("gronckle", uniqueRandomWeight(0.86D, 1.02D), "Gronckle gene strength (Boulder Class heavy-plate genes [0.86 - 1.02])");
+        defineGeneWeight("speedstinger", uniqueRandomWeight(0.76D, 0.90D), "Speed Stinger gene strength (Sharp Class pack-runner genes [0.76 - 0.90])");
+        defineGeneWeight("terribleterror", uniqueRandomWeight(0.64D, 0.78D), "Terrible Terror gene strength (recessive small-frame genes [0.64 - 0.78])");
+        defineGeneWeight("hobgobbler", uniqueRandomWeight(0.54D, 0.66D), "Hobgobbler gene strength (most recessive small-frame genes [0.54 - 0.66])");
         BUILDER.pop();
 
         BUILDER.push("traits_and_visuals");
