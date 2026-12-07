@@ -2,6 +2,7 @@ package com.dragonhybrids.registry;
 
 import com.dragonhybrids.block.DragonFeederBlock;
 import com.dragonhybrids.block.entity.DragonFeederBlockEntity;
+import com.dragonhybrids.client.render.DragonFeederRenderer;
 import com.dragonhybrids.client.screen.DragonFeederScreen;
 import com.dragonhybrids.menu.DragonFeederMenu;
 import net.minecraft.core.registries.Registries;
@@ -19,6 +20,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -33,8 +35,10 @@ public final class DragonFeederRegistry {
 
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
-    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
-    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, MODID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
+    public static final DeferredRegister<MenuType<?>> MENUS =
+            DeferredRegister.create(Registries.MENU, MODID);
 
     public static final DeferredBlock<Block> DRAGON_FEEDER = BLOCKS.register("dragon_feeder",
             () -> new DragonFeederBlock(BlockBehaviour.Properties.of()
@@ -43,7 +47,8 @@ public final class DragonFeederRegistry {
                     .sound(SoundType.WOOD)
                     .noOcclusion()));
 
-    public static final DeferredItem<BlockItem> DRAGON_FEEDER_ITEM = ITEMS.registerSimpleBlockItem("dragon_feeder", DRAGON_FEEDER);
+    public static final DeferredItem<BlockItem> DRAGON_FEEDER_ITEM =
+            ITEMS.registerSimpleBlockItem("dragon_feeder", DRAGON_FEEDER);
 
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DragonFeederBlockEntity>> DRAGON_FEEDER_BE =
@@ -65,7 +70,8 @@ public final class DragonFeederRegistry {
     }
 
     private static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, DRAGON_FEEDER_BE.get(), (be, side) -> new InvWrapper(be));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, DRAGON_FEEDER_BE.get(),
+                (be, side) -> new InvWrapper(be));
     }
 
     private static void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {
@@ -81,6 +87,11 @@ public final class DragonFeederRegistry {
         @SubscribeEvent
         public static void onRegisterScreens(RegisterMenuScreensEvent event) {
             event.register(DRAGON_FEEDER_MENU.get(), DragonFeederScreen::new);
+        }
+
+        @SubscribeEvent
+        public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerBlockEntityRenderer(DRAGON_FEEDER_BE.get(), DragonFeederRenderer::new);
         }
     }
 }

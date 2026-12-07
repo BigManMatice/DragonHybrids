@@ -1,0 +1,177 @@
+{
+  "extends": "dragon",
+  "params": {"walk_speed": 0.0875, "walk_rate_max": 3.0, "run_speed": 0.375, "run_rate_max": 3.0, "run_from": 0.22},
+  "controllers": {
+    "grip": {"states": {}},
+    "overlay": {
+      "states": {
+        "quiet": {"transitions": {"flourish": {}}, "dwell": {"min": 160, "max": 360}},
+        "flourish": {
+          "behavior": "PLAY_ONCE",
+          "transitions": {"quiet": {}},
+          "dwell": {"min": 5, "max": 5},
+          "exit_on_clip_end": true,
+          "pool": [
+            {
+              "play": "bird_twitch",
+              "when": {"transport": "GROUNDED", "is_sitting": false, "is_incapacitated": false, "isStationary": true}
+            },
+            {
+              "play": "blindspot_check",
+              "when": {"transport": "GROUNDED", "is_sitting": false, "is_incapacitated": false, "isStationary": true}
+            },
+            {
+              "play": "head_shake",
+              "when": {"transport": "GROUNDED", "is_sitting": false, "is_incapacitated": false, "isStationary": true}
+            },
+            {"play": "bird_twitch", "when": {"transport": "GROUNDED", "is_sitting": true}},
+            {"play": "blindspot_check", "when": {"transport": "GROUNDED", "is_sitting": true}},
+            {"play": "head_shake", "when": {"transport": "GROUNDED", "is_sitting": true}},
+            {"play": "bird_twitch", "when": {"transport": "AIRBORNE", "not": {"isDiveBreaking": true, "normalized_y": {"<": -0.94}}}},
+            {"play": "blindspot_check", "when": {"transport": "AIRBORNE", "not": {"isDiveBreaking": true, "normalized_y": {"<": -0.94}}}},
+            {"play": "head_shake", "when": {"transport": "AIRBORNE", "not": {"isDiveBreaking": true, "normalized_y": {"<": -0.94}}}}
+          ]
+        }
+      }
+    },
+    "attack": {"states": {"charge1_hold": null, "charge2": null}}
+  },
+  "events": {"body.ability": {"layer": "attack", "play": "special"}},
+  "steps": {
+    "gait": {"swing_min_ticks": 5, "lift_full_share": 0.4},
+    "limbs": {
+      "left_leg": {
+        "root": "left_thigh",
+        "mid": "left_lowerleg",
+        "knee": "left_metatarsals",
+        "foot": "left_foot",
+        "reach_up": 0.5,
+        "reach_down": -0.5,
+        "reach": false,
+        "zone": 0.3
+      },
+      "right_leg": {
+        "root": "right_thigh",
+        "mid": "right_lowerleg",
+        "knee": "right_metatarsals",
+        "foot": "right_foot",
+        "reach_up": 0.5,
+        "reach_down": -0.5,
+        "reach": false,
+        "zone": 0.3
+      }
+    },
+    "attitude": {"probes": {"forward": 0.5, "back": 0.5, "side": 0.9}, "band": 5.0, "pitch": 0.25, "translation": true, "lean": 0.7},
+    "body": {
+      "springs": {
+        "trunk_yaw": {
+          "target": "(gait.stride * 6 - gait.sway * 4.2) * (1 + gait.speed * 8.08) - gait.yaw_rate * 1.5",
+          "frequency": 3.0,
+          "damping": 0.5,
+          "limit": 12.0
+        },
+        "balance": {"target": "gait.support_right", "frequency": 2.4, "damping": 0.7, "limit": 0.6},
+        "bob": {
+          "target": "gait.lift * math.clamp(2.5 - 16 * gait.speed, -2.5, 2.5)",
+          "frequency": 3.4,
+          "damping": 0.6,
+          "limit": 2.5
+        },
+        "lean": {
+          "target": "-gait.lateral_speed * 80.8 - gait.accel_right * 12",
+          "frequency": 1.65,
+          "damping": 0.6,
+          "limit": 8.0
+        },
+        "pitch": {"target": "gait.accel_forward * 10", "frequency": 1.8, "damping": 0.6, "limit": 6.0},
+        "neck_lag": {"target": "spring.trunk_yaw", "frequency": 1.8, "damping": 0.5, "limit": 12.0},
+        "tail_lag": {"target": "spring.trunk_yaw", "frequency": 1.6, "damping": 0.4, "limit": 12.0}
+      },
+      "channels": {
+        "upper_body_rot.ry": "spring.trunk_yaw",
+        "worldbody.ty": "spring.bob",
+        "worldbody.rz": "spring.lean - 6 * spring.balance",
+        "worldbody.tx": "0.7 * spring.lean - 10 * spring.balance",
+        "worldbody.rx": "spring.pitch",
+        "neck1_rot.ry": "-1.07 * spring.trunk_yaw",
+        "neck2_rot.ry": "-0.531 * spring.trunk_yaw + 1 * (spring.neck_lag - spring.trunk_yaw)",
+        "neck3_rot.ry": "0.606 * spring.trunk_yaw - 1 * (spring.neck_lag - spring.trunk_yaw)",
+        "neck1_rot.rz": "-0.333 * (spring.lean - 6 * spring.balance)",
+        "neck2_rot.rz": "-0.333 * (spring.lean - 6 * spring.balance)",
+        "neck3_rot.rz": "-0.333 * (spring.lean - 6 * spring.balance)",
+        "neck1_rot.rx": "-0.333 * spring.pitch",
+        "neck2_rot.rx": "-0.333 * spring.pitch",
+        "neck3_rot.rx": "-0.333 * spring.pitch",
+        "tail1.ry": "-0.6 * spring.trunk_yaw + 1.5 * (spring.tail_lag - spring.trunk_yaw)"
+      }
+    }
+  },
+  "rig": {
+    "drive": {
+      "ground": {
+        "stance": {"clips": {"ground_bucking": null, "eat": {"hold": true}}},
+        "motion": {
+          "clips": {
+            "walk_takeoff": {"when": "q.is_charging_takeoff && q.horiz_speed >= 0.015", "clip_steps": true, "speed": 0.0875, "max": 3.0, "before": "hand_prowl"},
+            "beg_prowl": null,
+            "run_cautious": null,
+            "run_prowl": null,
+            "walk_back": null
+          }
+        }
+      },
+      "air": {"beat": {"fly": 480, "flyup": 480, "hover": 560, "boost": 560}, "flight": {"clips": {"air_bucking": null}}}
+    },
+    "swim": {
+      "preset": "duck",
+      "float": [
+        {"bone": "upper_body", "point": "upper_torso", "depth": 5.8, "move": true, "max": 53.5}
+      ]
+    },
+    "chains": {
+      "neck": ["neck1", "neck2", "neck3"],
+      "head": ["head0"],
+      "tail": ["tail1", "tail2", "tail3", "tail4", "tail5", "tail6", "tail7", "tail8"],
+      "spine": ["upper_torso", "upper_body", "lower_torso"],
+      "left_wing": ["L_wing_humerus"],
+      "right_wing": ["R_wing_humerus"],
+      "root": ["worldbody"]
+    },
+    "parts": [
+      {"bone": "neck1", "width": 0.72, "stretch": 1.0},
+      {"bone": "neck2", "width": 0.72, "stretch": 1.0},
+      {"bone": "neck3", "width": 0.72, "stretch": 1.0},
+      {"name": "head", "bone": "head0", "width": 0.63, "damage": 1.5, "head": true, "resist": {"#faunaengine:shot": 0.8}},
+      {"bone": "tail1", "width": 0.9, "damage": 0.5, "stretch": 1.0, "walkable": true, "resist": {"#faunaengine:shot": 0.5, "#minecraft:is_explosion": 0.75, "#faunaengine:strike": 0.8}},
+      {"bone": "tail2", "width": 0.84, "damage": 0.5, "stretch": 1.0, "walkable": true, "resist": {"#faunaengine:shot": 0.5, "#minecraft:is_explosion": 0.75, "#faunaengine:strike": 0.8}},
+      {"bone": "tail3", "width": 0.79, "damage": 0.5, "stretch": 1.0, "walkable": true, "resist": {"#faunaengine:shot": 0.5, "#minecraft:is_explosion": 0.75, "#faunaengine:strike": 0.8}},
+      {"bone": "tail4", "width": 0.73, "damage": 0.5, "stretch": 1.0, "walkable": true, "resist": {"#faunaengine:shot": 0.5, "#minecraft:is_explosion": 0.75, "#faunaengine:strike": 0.8}},
+      {"bone": "tail5", "width": 0.67, "damage": 0.5, "stretch": 1.0, "walkable": true, "resist": {"#faunaengine:shot": 0.5, "#minecraft:is_explosion": 0.75, "#faunaengine:strike": 0.8}},
+      {"bone": "tail6", "width": 0.61, "damage": 0.5, "stretch": 1.0, "walkable": true, "resist": {"#faunaengine:shot": 0.5, "#minecraft:is_explosion": 0.75, "#faunaengine:strike": 0.8}},
+      {"bone": "tail7", "width": 0.56, "damage": 0.5, "stretch": 1.0, "walkable": true, "resist": {"#faunaengine:shot": 0.5, "#minecraft:is_explosion": 0.75, "#faunaengine:strike": 0.8}},
+      {"bone": "tail8", "width": 0.5, "damage": 0.5, "stretch": 1.0, "walkable": true, "resist": {"#faunaengine:shot": 0.5, "#minecraft:is_explosion": 0.75, "#faunaengine:strike": 0.8}}
+    ],
+    "axial": {
+      "look": {"distribution": [0.12, 0.29, 0.24, 0.15]},
+      "tail": {"stiffness": [0.85, 0.8, 0.75, 0.7, 0.6, 0.5, 0.4], "bend": [27.86, 30.71, 33.57, 36.43, 39.29, 42.14, 45], "cone": [55.71, 61.43, 67.14, 72.86, 78.57, 84.29, 90], "asleep_stiffness": 1, "tip": 1, "buoyancy": 1.3, "water_follow": [1, 1, 0], "weight": 1.2},
+      "neck": {"stiffness": [0.7, 0.7, 1], "bend": 30, "cone": 60, "asleep_stiffness": 0.5, "flow": [0.3, 0], "head_led": true}
+    },
+    "grip": {
+      "grippers": [
+        {
+          "limb": ["left_thigh", "left_metatarsals", "left_lowerleg", "left_foot"],
+          "at": [-0.51, 2, -1.35],
+          "reach": 2.2
+        },
+        {
+          "limb": ["right_thigh", "right_metatarsals", "right_lowerleg", "right_foot"],
+          "at": [0.51, 2, -1.35],
+          "reach": 2.2
+        }
+      ],
+      "hold": [0, 0.53, -1.05],
+      "limits": {"forward": 20, "back": 35, "side": 50},
+      "media": ["air", "water"]
+    }
+  }
+}

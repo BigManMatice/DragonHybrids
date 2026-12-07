@@ -1,0 +1,10 @@
+{
+  "stormfly": {
+    "texture": "bookofdragons:textures/entity/dragon/custom/stormfly.png",
+    "apply_saddle": true
+  },
+  "your_custom_name_here": {
+    "texture": "bookofdragons:textures/entity/dragon/custom/your_texture.png",
+    "apply_saddle": false
+  }
+}

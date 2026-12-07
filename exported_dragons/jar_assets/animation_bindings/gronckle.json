@@ -1,0 +1,110 @@
+{
+  "extends": "dragon",
+  "params": {"walk_speed": 0.0325, "walk_rate_max": 10, "run_speed": 0.1275, "run_rate_max": 10.0, "run_from": 0.18},
+  "clips": {"sit": "sit1"},
+  "controllers": {
+    "grip": {"states": {}},
+    "attack": {"states": {"windup_once": null}}
+  },
+  "steps": {
+    "gait": {"swing_min_ticks": 7, "lift_full_share": 0.45},
+    "limbs": {
+      "front_left": {
+        "root": "L_F_upperarm",
+        "mid": "L_F_forearm",
+        "foot": "L_F_paw",
+        "reach_up": 4.0,
+        "reach_down": -4.0,
+        "zone": 0.25
+      },
+      "front_right": {
+        "root": "R_F_upperarm",
+        "mid": "R_F_forearm",
+        "foot": "R_F_paw",
+        "reach_up": 4.0,
+        "reach_down": -4.0,
+        "zone": 0.25
+      },
+      "back_left": {"root": "L_B_thigh", "mid": "L_B_lowerleg", "foot": "L_B_paw", "reach_up": 4.0, "reach_down": -4.0, "zone": 0.35},
+      "back_right": {"root": "R_B_thigh", "mid": "R_B_lowerleg", "foot": "R_B_paw", "reach_up": 4.0, "reach_down": -4.0, "zone": 0.35}
+    },
+    "attitude": {"probes": {"forward": 1.0, "back": 0.9, "side": 0.8}, "band": 5.0, "roll": true, "translation": true, "lean": 0.5},
+    "body": {
+      "style": {
+        "chest": [9, 16],
+        "hips": [9, 14],
+        "frequency": 1.5,
+        "damping": [0.7, 0.7],
+        "bob": 3.0,
+        "nod": 4.0,
+        "neck_hold": 0.6,
+        "neck_centre": 0.0,
+        "slither": 0.0,
+        "slither_lag": [1.5, 1.2],
+        "tail_whip": 0.6,
+        "tail_lag": 1.2,
+        "side": 0.56
+      }
+    }
+  },
+  "rig": {
+    "drive": {
+      "ground": {
+        "stance": {"clips": {"ground_bucking": null, "stalk": null, "eat": null}},
+        "motion": {"clips": {"beg_prowl": null, "hand_prowl": null, "run_cautious": null, "walk_cautious": null, "run_prowl": null, "walk_prowl": null, "walk_back": null}}
+      },
+      "air": {"beat": {"fly": 5760, "flyup": 5000, "hover": 5000, "boost": 5000}, "flight": {"clips": {"air_bucking": null}}}
+    },
+    "carry": {"bone": "lower_jaw", "offset": [-4, -4.17, -14.05], "rotation": [0, 30, 0], "scale": 1},
+    "grip": {
+      "grippers": [
+        {"limb": ["L_F_upperarm", "L_F_forearm", "L_F_paw"], "at": [0.62, 1, 0.46], "reach": 2.0},
+        {"limb": ["R_F_upperarm", "R_F_forearm", "R_F_paw"], "at": [-0.62, 1, 0.46], "reach": 2.0}
+      ],
+      "hold": [0, 0.36, 0.59],
+      "limits": {"forward": 20, "back": 35, "side": 50},
+      "media": ["air", "water"]
+    },
+    "swim": {
+      "preset": "doggy",
+      "rate": [0.6, 1.1],
+      "amplitude": [0.85, 1.0],
+      "roles": {
+        "body_parts": null,
+        "front_legs": {"side": 180.0, "rx": [[1, [22.85, 29.38, 28.96, 6.76], [150.1, -88.4, 91.5, -154.9]], [2, [1.69, 0.89, 1.4, 3.43], [-176.7, -117.3, -144.8, -194.7]], [3, [0.0, 0.53, 0.82, 3.71], [0.0, 130.4, -170.0, -241.2]], [4, [0.0, 0.0, 0.0, 1.47], [0.0, 0.0, 0.0, 21.4]], [5, [0.0, 0.0, 0.0, 0.76], [0.0, 0.0, 0.0, -232.4]], [6, [0.0, 0.0, 0.0, 1.12], [0.0, 0.0, 0.0, -10.5]]], "ry": [[1, [0.99, 9.78, 4.35, 5.03], [32.3, -73.8, -100.4, 173.7]], [2, [1.3, 3.66, 1.69, 1.02], [-134.8, -62.5, -162.8, -44.3]], [3, [0.77, 0.0, 0.84, 1.73], [-34.5, 0.0, -168.0, 141.6]], [4, [0.0, 0.0, 0.0, 0.81], [0.0, 0.0, 0.0, 23.6]], [5, [0.0, 0.0, 0.0, 0.23], [0.0, 0.0, 0.0, -166.8]]], "rz": [[1, [5.6, 10.31, 13.83, 4.94], [-71.7, -75.5, -95.6, 165.5]], [2, [0.8, 0.73, 4.19, 2.35], [-156.2, 40.8, -124.4, -512.5]], [3, [0.0, 0.73, 1.56, 2.08], [0.0, -85.4, -148.1, 472.4]], [4, [0.0, 0.0, 0.0, 0.4], [0.0, 0.0, 0.0, -349.0]], [5, [0.0, 0.0, 0.0, 0.39], [0.0, 0.0, 0.0, -219.1]], [6, [0.0, 0.0, 0.0, 0.38], [0.0, 0.0, 0.0, 368.5]]]},
+        "head": {"rx": [[1, 1.06, -0.2], [2, 2.28, 12.3]], "ry": [[1, 6.04, -18.2], [3, 1.74, -155.6]], "rz": [[1, 8.33, -9.4], [3, 1.18, -151.7]]},
+        "head_parts": {"rx": [[2, 6.44, -90.0]], "ry": [[2, 2.78, 90.1], [3, 5.93, -149.9]], "rz": [[3, 5.9, 30.0]]},
+        "hind_legs": {"side": 180.0, "rx": [[1, [27.6, 38.35, 29.02, 9.7], [13.0, 231.9, 270.2, -219.0]], [2, [1.91, 1.15, 0.63, 2.33], [471.8, 477.9, 256.5, 58.2]], [3, [0.78, 1.53, 0.0, 2.03], [551.2, 690.4, 0.0, 93.3]], [4, [0.0, 0.0, 0.0, 2.55], [0.0, 0.0, 0.0, -1.0]], [5, [0.0, 0.0, 0.0, 1.09], [0.0, 0.0, 0.0, -468.9]], [6, [0.0, 0.0, 0.0, 1.19], [0.0, 0.0, 0.0, -3.4]]], "ry": [[1, [4.47, 7.45, 5.16, 3.12], [308.8, 246.3, 262.7, 63.5]], [2, [1.55, 4.66, 2.26, 2.06], [403.9, 379.0, 458.5, 107.2]], [3, [0.54, 0.0, 0.82, 0.24], [363.2, 0.0, 554.5, 439.3]], [4, [0.0, 0.0, 0.0, 0.54], [0.0, 0.0, 0.0, 5.4]]], "rz": [[1, [2.18, 10.93, 0.99, 0.24], [102.6, 61.8, 233.9, 105.4]], [2, [1.18, 0.83, 3.05, 0.58], [359.0, 505.1, 449.1, 60.2]], [3, [0.5, 1.02, 1.14, 0.2], [635.0, 413.4, 591.8, 52.0]]]},
+        "jaw": {"rx": [[2, 4.16, 0.2], [5, 0.99, 40.0]], "ry": [[1, 0.74, 32.6]]},
+        "neck": {"rx": [[2, 0.96, 23.8]], "ry": [[1, 6.97, 153.4]], "rz": [[1, 2.61, 80.9]]},
+        "spine": {"rx": [[2, [1.7, 3.63, 2.17], [-122.5, -146.6, -313.2]]], "ry": [[1, [0.53, 4.98, 8.58], [176.9, 270.0, 378.1]]], "rz": [[1, [4.8, 10.01, 0.7], [-154.0, -180.0, -34.8]]]},
+        "tail": {"scale": 1.47},
+        "wings": {"rx": [[2, [1.5, 2.67, 3.87, 4.32], [0.0, 29.2, 58.3, 87.5, 116.7, 145.8, 150.0]], [6, 5.96, [0.0, 40.0, 80.0, 120.0, 160.0, 200.0, 240.0, 240.0]]], "ry": [[2, [0.0, 0.52], [0.0, 0.0, 0.0, 0.0, 0.0, -55.0, -30.0, -30.0]], [6, [0.13, 0.0, 0.69], [0.0, 0.0, 0.0, 0.0, 0.0, 20.0, 60.0, 60.0]]], "rz": [[2, [0.0, 0.0, 0.0, 0.12, 1.23, 1.65], [0.0, 0.0, 0.0, 0.0, 0.0, 125.0, 150.0, 150.0]], [6, [0.0, 0.0, 0.0, 0.0, 0.6, 1.98, 2.2], [0.0, 0.0, 0.0, 0.0, 0.0, -160.0, -120.0, -120.0]]]}
+      },
+      "float": [
+        {"bone": "upper_body", "point": "upper_torso", "depth": 7.3, "move": true, "max": 35.0},
+        {"bone": "neck1", "point": "head0", "depth": -2.0, "axis": "x", "max": 35}
+      ]
+    },
+    "chains": {
+      "neck": ["neck1"],
+      "head": ["head0"],
+      "tail": ["tail", "tail2"],
+      "spine": ["upper_torso", "upper_body", "lower_torso"],
+      "left_wing": ["L_wing_humerus"],
+      "right_wing": ["R_wing_humerus"],
+      "root": ["worldbody"]
+    },
+    "parts": [
+      {"bone": "neck1", "width": 0.72, "stretch": 1.0, "resist": {"#faunaengine:shot": 0.5}},
+      {"name": "head", "bone": "head0", "width": 0.63, "damage": 1.5, "head": true, "resist": {"#faunaengine:shot": 0.5}},
+      {"bone": "tail", "width": 0.9, "damage": 0.5, "stretch": 1.0, "walkable": true, "resist": {"#faunaengine:shot": 0.5, "#minecraft:is_explosion": 0.75}},
+      {"bone": "tail2", "width": 0.5, "damage": 0.5, "stretch": 1.0, "walkable": true, "resist": {"#faunaengine:shot": 0.5, "#minecraft:is_explosion": 0.75}}
+    ],
+    "axial": {
+      "look": {"head_reach": 0.4},
+      "tail": {"stiffness": 0.7, "bend": 30, "cone": 60, "asleep_stiffness": 1, "tip": 0.8, "buoyancy": 1.2, "weight": 1.8},
+      "neck": {"stiffness": 1, "bend": 30, "cone": 60, "asleep_stiffness": 0.5, "flow": [0.3, 0], "head_led": true}
+    }
+  }
+}

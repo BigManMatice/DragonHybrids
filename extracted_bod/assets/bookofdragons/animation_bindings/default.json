@@ -1,0 +1,246 @@
+{
+  "extends": "dragon",
+  "params": {"walk_speed": 0.0575, "walk_rate_max": 1.8, "run_speed": 0.2, "run_rate_max": 2.0, "run_from": 0.18},
+  "clips": {"sit": "sit1"},
+  "layers": [
+    {"name": "overlay", "transition": 10, "mask": "no_legs"},
+    {"name": "attack", "transition": 2},
+    {"name": "blink"}
+  ],
+  "controllers": {
+    "overlay": {
+      "any": [
+        {"to": "surprised", "when": {"fauna_startled": true}, "edge": true},
+        {"to": "angry", "when": {"transport": "GROUNDED", "stance": "ADVANCE"}, "edge": true},
+        {"to": "side_eye", "when": {"transport": "GROUNDED", "fauna_alert": true}, "edge": true},
+        {"to": "side_eye", "when": {"transport": "GROUNDED", "stance": "SOFT_REPEL"}, "edge": true}
+      ],
+      "states": {
+        "quiet": {"transitions": {"flourish": {}}, "dwell": {"min": 160, "max": 360}},
+        "flourish": {
+          "behavior": "PLAY_ONCE",
+          "transitions": {"quiet": {}},
+          "dwell": {"min": 5, "max": 5},
+          "exit_on_clip_end": true,
+          "pool": [
+            {
+              "play": "flavor_idle1",
+              "optional": true,
+              "when": {
+                "transport": "GROUNDED",
+                "is_sitting": false,
+                "is_incapacitated": false,
+                "activity": ["wander", "explore", "rest", "play", "friend", "pack", "NONE"],
+                "temper_energy": {">=": 0.5}
+              }
+            },
+            {
+              "play": "flavor_idle2",
+              "optional": true,
+              "when": {
+                "transport": "GROUNDED",
+                "is_sitting": false,
+                "is_incapacitated": false,
+                "activity": ["wander", "explore", "rest", "play", "friend", "pack", "NONE"],
+                "temper_energy": {"<": 0.5}
+              }
+            },
+            {
+              "play": "flavor_idle3",
+              "optional": true,
+              "when": {
+                "transport": "GROUNDED",
+                "is_sitting": false,
+                "is_incapacitated": false,
+                "activity": ["wander", "explore", "rest", "play", "friend", "pack", "NONE"],
+                "temper_aggression": {">=": 0.5}
+              }
+            },
+            {
+              "play": "flavor_idle4",
+              "optional": true,
+              "when": {
+                "transport": "GROUNDED",
+                "is_sitting": false,
+                "is_incapacitated": false,
+                "activity": ["wander", "explore", "rest", "play", "friend", "pack", "NONE"],
+                "temper_bravery": {">=": 0.5}
+              }
+            },
+            {
+              "play": "flavor_idle5",
+              "optional": true,
+              "when": {
+                "transport": "GROUNDED",
+                "is_sitting": false,
+                "is_incapacitated": false,
+                "activity": ["wander", "explore", "rest", "play", "friend", "pack", "NONE"],
+                "temper_dominance": {">=": 0.5}
+              }
+            },
+            {
+              "play": "flavor_idle6",
+              "optional": true,
+              "when": {
+                "transport": "GROUNDED",
+                "is_sitting": false,
+                "is_incapacitated": false,
+                "activity": ["wander", "explore", "rest", "play", "friend", "pack", "NONE"],
+                "temper_nervousness": {">=": 0.5}
+              }
+            },
+            {
+              "play": "flavor_sit1",
+              "optional": true,
+              "when": {"transport": "GROUNDED", "is_sitting": true, "temper_sympathy": {">=": 0.5}}
+            },
+            {"play": "flavor_sit2", "optional": true, "when": {"transport": "GROUNDED", "is_sitting": true}},
+            {"play": "flavor_sit3", "optional": true, "when": {"transport": "GROUNDED", "is_sitting": true}},
+            {"play": "flavor_sit4", "optional": true, "when": {"transport": "GROUNDED", "is_sitting": true}},
+            {
+              "play": "flavor_fly1",
+              "optional": true,
+              "when": {"transport": "AIRBORNE", "not": {"isDiveBreaking": true, "normalized_y": {"<": -0.94}}}
+            },
+            {
+              "play": "flavor_fly2",
+              "optional": true,
+              "when": {"transport": "AIRBORNE", "not": {"isDiveBreaking": true, "normalized_y": {"<": -0.94}}}
+            },
+            {
+              "play": "flavor_fly3",
+              "optional": true,
+              "when": {"transport": "AIRBORNE", "not": {"isDiveBreaking": true, "normalized_y": {"<": -0.94}}}
+            },
+            {
+              "play": "playful",
+              "optional": true,
+              "when": {"transport": "GROUNDED", "is_sitting": false, "is_incapacitated": false, "fauna_playful": true}
+            }
+          ]
+        },
+        "surprised": {
+          "play": "surprised",
+          "optional": true,
+          "behavior": "PLAY_ONCE",
+          "transitions": {"quiet": {}},
+          "dwell": {"min": 30, "max": 30},
+          "cooldown": 60,
+          "exit_on_clip_end": true
+        },
+        "angry": {
+          "play": "angry",
+          "optional": true,
+          "behavior": "PLAY_ONCE",
+          "transitions": {"quiet": {}},
+          "dwell": {"min": 40, "max": 40},
+          "cooldown": 200,
+          "exit_on_clip_end": true
+        },
+        "side_eye": {
+          "play": "side_eye",
+          "optional": true,
+          "behavior": "PLAY_ONCE",
+          "transitions": {"quiet": {}},
+          "dwell": {"min": 40, "max": 40},
+          "cooldown": 300,
+          "exit_on_clip_end": true
+        }
+      }
+    },
+    "attack": {"states": {}},
+    "grip": null
+  },
+  "events": {"body.ability": {"layer": "attack", "play": "special"}, "body.touch.accept": null},
+  "steps": {
+    "limbs": {},
+    "attitude": {"enabled": false, "probes": {"forward": 1.0, "back": 1.0, "side": 1.0}, "band": 5.0},
+    "gait": {"reverse_from": 120.0},
+    "body": {
+      "springs": {
+        "hips_yaw": {"target": "gait.rear_stride * 10", "frequency": 3.5, "damping": 0.7, "limit": 14.0},
+        "chest_yaw": {"target": "gait.front_stride * 7", "frequency": 3.5, "damping": 0.7, "limit": 10.0},
+        "hips_roll": {"target": "-gait.rear_sway * 6", "frequency": 2.5, "damping": 0.7, "limit": 10.0},
+        "chest_roll": {"target": "-gait.front_sway * 4", "frequency": 2.5, "damping": 0.7, "limit": 8.0},
+        "bob": {"target": "-gait.lift * 1.5", "frequency": 4.0, "damping": 0.7, "limit": 3.0},
+        "lean": {"target": "-gait.lateral_speed * 60 - gait.accel_right * 12", "frequency": 1.4, "damping": 0.6, "limit": 8.0},
+        "pitch": {"target": "gait.accel_forward * 10", "frequency": 1.6, "damping": 0.6, "limit": 6.0}
+      },
+      "channels": {
+        "lower_torso.ry": "spring.hips_yaw",
+        "lower_torso.rz": "spring.hips_roll",
+        "upper_torso.ry": "spring.chest_yaw",
+        "upper_torso.rz": "spring.chest_roll",
+        "worldbody.ty": "spring.bob",
+        "worldbody.rz": "spring.lean",
+        "worldbody.tx": "0.56 * spring.lean",
+        "worldbody.rx": "spring.pitch"
+      }
+    }
+  },
+  "rig": {
+    "passes": ["size", "attitude", "extract", "body_bank", "swim", "pin_in", "leg_turn", "look", "body", "axial", "wings", "limbs", "pin_out", "hitbox"],
+    "drive": {
+      "ground": {
+        "when": "q.transport_grounded",
+        "rise": 6,
+        "fall": 10,
+        "smooth": 2,
+        "stance": {
+          "fall": 6,
+          "clips": {
+            "ground_bucking": {"when": "q.fauna_bucking", "optional": true},
+            "idle": {}
+          }
+        },
+        "motion": {
+          "when": "!q.is_sitting && !q.is_incapacitated && !q.fauna_bucking",
+          "rise": 4,
+          "clips": {
+            "prowl": {"when": "q.fauna_stalking && q.horiz_speed >= 0.015", "clip_steps": true, "speed": "$walk_speed", "max": "$walk_rate_max"},
+            "walk_back": {"when": "q.steps_reverse", "clip_steps": true, "play": "walk", "reverse": true, "speed": "$walk_speed", "max": "$walk_rate_max"},
+            "run": {"when": "q.horiz_speed >= $run_from", "clip_steps": true, "speed": "$run_speed", "max": "$run_rate_max"},
+            "walk": {"when": "q.horiz_speed >= 0.015", "clip_steps": true, "speed": "$walk_speed", "max": "$walk_rate_max"},
+            "still": {"when": "!q.fauna_bucking", "silent": true, "steps": true}
+          }
+        }
+      },
+      "air": {
+        "when": "q.transport_airborne",
+        "rise": 5,
+        "fall": 8,
+        "smooth": 3,
+        "tempo": "1",
+        "beat": {"fly": 360, "flyup": 360, "hover": 360, "boost": 360},
+        "flight": {
+          "clips": {
+            "air_bucking": {"when": "q.fauna_bucking", "optional": true},
+            "dive": {
+              "when": "math.max(q.is_dodge_rolling, math.max(math.clamp((q.pitch - 5) / 65, 0, 1), math.clamp((q.roll_abs - 45) / 135, 0, 1)) * !q.isdivebreaking * !q.isbraking * !q.isboosting * !q.isaccelerating)",
+              "rise": 3,
+              "fall": 16
+            },
+            "hover": {"when": "q.fauna_wall_hit || q.is_hovering"},
+            "divebreak": {"when": "q.isdivebreaking"},
+            "airbrake": {"when": "q.isbraking"},
+            "boost": {"when": "q.isboosting"},
+            "flyup": {"when": "q.is_climbing || (q.horiz_speed < 0.01 && q.vert_speed > 0.08)"},
+            "fly": {"when": "q.isaccelerating && !q.fauna_gliding"},
+            "glide": {}
+          }
+        }
+      },
+      "water": {
+        "when": "q.transport_aquatic",
+        "rise": 10,
+        "fall": 10,
+        "stance": {"clips": {"idle": {}}},
+        "motion": {"clips": {"swim": {"when": "q.total_speed >= 0.01"}}}
+      }
+    },
+    "prefixes": [""],
+    "chains": {},
+    "parts": [],
+    "tracked": {}
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "extends": "dragon",
+  "params": {"walk_speed": 0.0175, "walk_rate_max": 1.8, "run_speed": 0.105, "run_rate_max": 2.0, "run_from": 0.16},
+  "controllers": {
+    "overlay": {
+      "states": {
+        "quiet": {"transitions": {"flourish": {}}, "dwell": {"min": 160, "max": 360}},
+        "flourish": {
+          "behavior": "PLAY_ONCE",
+          "transitions": {"quiet": {}},
+          "dwell": {"min": 5, "max": 5},
+          "exit_on_clip_end": true,
+          "pool": [
+            {
+              "play": "eye_lick",
+              "when": {
+                "transport": "GROUNDED",
+                "is_sitting": false,
+                "is_incapacitated": false,
+                "activity": ["wander", "explore", "rest", "play", "friend", "pack", "forage", "beg", "loaf", "perch", "NONE"]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "attack": {
+      "any": [
+        {"to": "drool_once", "when": {"attack": "FIRING_PROJ"}},
+        {"to": "windup_once", "when": {"attack": "WINDUP"}},
+        {"to": "drool", "when": {"attack": "BREATHING"}},
+        {"to": "bite_once", "when": {"attack": "BITING"}},
+        {"to": "still", "when": {"attack": "NONE", "isMeleeSwinging": false}}
+      ],
+      "states": {
+        "drool_once": {"play": "drool", "behavior": "PLAY_ONCE", "suppress": ["overlay"]},
+        "drool": {"play": "drool", "suppress": ["overlay"]},
+        "charge1_hold": null,
+        "charge2": null,
+        "breath_once": null,
+        "breath": null
+      }
+    },
+    "grip": null
+  },
+  "steps": {
+    "gait": {"swing_min_ticks": 5, "lift_full_share": 0.4},
+    "limbs": {
+      "front_left": {
+        "root": "L_F_upperarm",
+        "mid": "L_F_forearm",
+        "foot": "L_F_paw",
+        "reach_up": 4.0,
+        "reach_down": -4.0,
+        "zone": 0.1
+      },
+      "front_right": {
+        "root": "R_F_upperarm",
+        "mid": "R_F_forearm",
+        "foot": "R_F_paw",
+        "reach_up": 4.0,
+        "reach_down": -4.0,
+        "zone": 0.1
+      },
+      "back_left": {"root": "L_B_thigh", "mid": "L_B_shin", "foot": "L_B_paw", "reach_up": 4.0, "reach_down": -4.0, "zone": 0.1},
+      "back_right": {"root": "R_B_thigh", "mid": "R_B_shin", "foot": "R_B_paw", "reach_up": 4.0, "reach_down": -4.0, "zone": 0.1}
+    },
+    "attitude": {"probes": {"forward": 0.5, "back": 0.5, "side": 0.4}, "band": 5.0, "roll": true, "translation": true, "lean": 0.5},
+    "body": {
+      "style": {
+        "chest": [14, 16],
+        "hips": [12, 16],
+        "frequency": 2.0,
+        "damping": [0.4, 0.4],
+        "bob": 3.0,
+        "nod": 6.0,
+        "neck_hold": 0.4,
+        "neck_centre": 0.0,
+        "slither": 0.0,
+        "slither_lag": [2.0, 1.6],
+        "tail_whip": 0.8,
+        "tail_lag": 1.4,
+        "side": 0.56
+      }
+    }
+  },
+  "rig": {
+    "axial": {
+      "look": {"head_reach": 0.4},
+      "tail": {"stiffness": [0.7, 0.6, 0.5], "bend": [20, 25, 30], "cone": [40, 50, 60], "radius": [0.15, 0.15, 0.11, 0.1], "asleep_stiffness": 1, "tip": 0.6, "buoyancy": 1.3, "water_follow": [1, 1, 0], "weight": 1.3},
+      "neck": {"stiffness": 1, "bend": 30, "cone": 60, "asleep_stiffness": 0.5, "flow": [0.3, 0], "head_led": true}
+    },
+    "swim": {
+      "preset": "cork",
+      "float": [
+        {"bone": "upper_body", "point": "upper_torso", "depth": 4.6, "move": true, "max": 14.5}
+      ]
+    },
+    "passes": ["size", "attitude", "extract", "body_bank", "swim", "pin_in", "leg_turn", "look", "eyes", "body", "axial", "wings", "limbs", "pin_out", "hitbox"],
+    "drive": {
+      "ground": {
+        "stance": {
+          "clips": {
+            "ground_bucking": null,
+            "sit": {"when": "q.fauna_perched || q.fauna_loafing || q.is_sitting || q.isbegging"},
+            "takeoff": null
+          }
+        },
+        "motion": {
+          "when": "!q.fauna_perched && !q.is_sitting && !q.is_incapacitated && !q.iseating",
+          "clips": {"run_cautious": null, "walk_back": null}
+        }
+      },
+      "air": {"beat": {"fly": 60, "flyup": 60, "hover": 60}, "flight": {"clips": {"air_bucking": null, "airbrake": null, "boost": null, "divebreak": {"play": "dive"}, "flyup": {"play": "fly_up"}}}}
+    },
+    "chains": {
+      "neck": ["neck1"],
+      "head": ["head0"],
+      "tail": ["tail1", "tail2", "tail3", "tail4"],
+      "spine": ["upper_torso", "upper_body", "lower_torso"],
+      "left_wing": ["L_wing_humerus"],
+      "right_wing": ["R_wing_humerus"],
+      "root": ["worldbody"]
+    },
+    "parts": [
+      {"bone": "neck1", "width": 0.5, "stretch": 1.0},
+      {"name": "head", "bone": "head0", "width": 0.5, "damage": 1.5, "head": true, "resist": {"#faunaengine:shot": 0.8}},
+      {"bone": "tail1", "width": 0.55, "damage": 0.5, "stretch": 1.0, "walkable": true, "resist": {"#faunaengine:shot": 0.5, "#minecraft:is_explosion": 0.75}},
+      {"bone": "tail2", "width": 0.53, "damage": 0.5, "stretch": 1.0, "walkable": true, "resist": {"#faunaengine:shot": 0.5, "#minecraft:is_explosion": 0.75}},
+      {"bone": "tail3", "width": 0.52, "damage": 0.5, "stretch": 1.0, "walkable": true, "resist": {"#faunaengine:shot": 0.5, "#minecraft:is_explosion": 0.75}},
+      {"bone": "tail4", "width": 0.5, "damage": 0.5, "stretch": 1.0, "walkable": true, "resist": {"#faunaengine:shot": 0.5, "#minecraft:is_explosion": 0.75}}
+    ]
+  }
+}

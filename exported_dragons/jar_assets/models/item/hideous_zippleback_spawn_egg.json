@@ -1,0 +1,6 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "bookofdragons:item/hideous_zippleback_spawn_egg"
+  }
+}

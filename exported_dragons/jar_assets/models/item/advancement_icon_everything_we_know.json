@@ -1,0 +1,6 @@
+{
+    "parent": "item/generated",
+    "textures": {
+        "layer0": "bookofdragons:gui/advancements/everything_we_know_about_them"
+    }
+}

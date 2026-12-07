@@ -5,6 +5,10 @@ import com.dragonhybrids.data.HybridData;
 import com.dragonhybrids.mixin.client.FaunaRendererMixin;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -344,11 +348,63 @@ public final class NightFuryUtilityHandler {
 
     private static boolean isInCave(net.magister.bookofdragons.entity.base.dragon.DragonBase dragon, ServerLevel level) {
         BlockPos pos = dragon.blockPosition();
-        if (!level.canSeeSky(pos)) {
-            return true;
+        if (level.canSeeSky(pos)) {
+            return false;
         }
-        return level.getBrightness(LightLayer.SKY, pos) <= 3 && pos.getY() < level.getSeaLevel() - 4;
+
+        // Under a single block, tree, or inside a windowed building, side skylight stays high (> 2)
+        if (level.getBrightness(LightLayer.SKY, pos) > 2) {
+            return false;
+        }
+
+        // Verify the ceiling overhead is natural terrain (and not just a 1-block overhang or building roof)
+        int naturalCeilingBlocks = 0;
+        int maxScanY = Math.min(level.getMaxBuildHeight() - 1, pos.getY() + 24);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int y = pos.getY() + 1; y <= maxScanY; y++) {
+            cursor.set(pos.getX(), y, pos.getZ());
+            BlockState state = level.getBlockState(cursor);
+            if (state.isAir()) continue;
+            if (isBuildingBlock(state)) {
+                return false;
+            }
+            if (isNaturalCaveBlock(state)) {
+                naturalCeilingBlocks++;
+                if (naturalCeilingBlocks >= 2) {
+                    break;
+                }
+            }
+        }
+        if (naturalCeilingBlocks < 2) {
+            return false;
+        }
+
+        // Sample surrounding walls/floor within 5 blocks to reject enclosed player houses/bases
+        int naturalSurroundings = 0;
+        int buildingSurroundings = 0;
+        for (Direction dir : Direction.values()) {
+            for (int dist = 1; dist <= 5; dist++) {
+                cursor.setWithOffset(pos, dir.getStepX() * dist, dir.getStepY() * dist, dir.getStepZ() * dist);
+                BlockState state = level.getBlockState(cursor);
+                if (state.isAir()) continue;
+                if (isBuildingBlock(state)) {
+                    buildingSurroundings++;
+                } else if (isNaturalCaveBlock(state)) {
+                    naturalSurroundings++;
+                }
+                break;
+            }
+        }
+
+        if (buildingSurroundings > 0 || naturalSurroundings < 3) {
+            return false;
+        }
+
+        // True underground cave, or deep mountain/hillside cavern with near-zero skylight
+        return pos.getY() < level.getSeaLevel() - 6 || level.getBrightness(LightLayer.SKY, pos) <= 1;
     }
+
+
 
     private static boolean isNightFuryOrHybrid(net.magister.bookofdragons.entity.base.dragon.DragonBase dragon, HybridData data) {
         if (dragon instanceof net.magister.bookofdragons.entity.custom.dragon.NightfuryEntity) return true;
@@ -363,5 +419,71 @@ public final class NightFuryUtilityHandler {
             }
         }
         return false;
+    }
+
+    private static boolean isNaturalCaveBlock(BlockState state) {
+        return state.is(BlockTags.BASE_STONE_OVERWORLD)
+                || state.is(BlockTags.BASE_STONE_NETHER)
+                || state.is(BlockTags.DIRT)
+                || state.is(BlockTags.SAND)
+                || state.is(BlockTags.TERRACOTTA)
+                || state.is(BlockTags.COAL_ORES)
+                || state.is(BlockTags.IRON_ORES)
+                || state.is(BlockTags.COPPER_ORES)
+                || state.is(BlockTags.GOLD_ORES)
+                || state.is(BlockTags.REDSTONE_ORES)
+                || state.is(BlockTags.LAPIS_ORES)
+                || state.is(BlockTags.DIAMOND_ORES)
+                || state.is(BlockTags.EMERALD_ORES)
+                || state.is(Blocks.GRAVEL)
+                || state.is(Blocks.CLAY)
+                || state.is(Blocks.SANDSTONE)
+                || state.is(Blocks.RED_SANDSTONE)
+                || state.is(Blocks.CALCITE)
+                || state.is(Blocks.SMOOTH_BASALT)
+                || state.is(Blocks.AMETHYST_BLOCK)
+                || state.is(Blocks.BUDDING_AMETHYST)
+                || state.is(Blocks.DRIPSTONE_BLOCK)
+                || state.is(Blocks.POINTED_DRIPSTONE)
+                || state.is(Blocks.MOSS_BLOCK)
+                || state.is(Blocks.SCULK)
+                || state.is(Blocks.OBSIDIAN)
+                || state.is(Blocks.CRYING_OBSIDIAN)
+                || state.is(Blocks.ICE)
+                || state.is(Blocks.PACKED_ICE)
+                || state.is(Blocks.BLUE_ICE)
+                || state.is(Blocks.SNOW_BLOCK);
+    }
+
+    private static boolean isBuildingBlock(BlockState state) {
+        return state.is(BlockTags.PLANKS)
+                || state.is(BlockTags.LOGS)
+                || state.is(BlockTags.WOOL)
+                || state.is(BlockTags.WOODEN_SLABS)
+                || state.is(BlockTags.WOODEN_STAIRS)
+                || state.is(BlockTags.WOODEN_DOORS)
+                || state.is(BlockTags.WOODEN_TRAPDOORS)
+                || state.is(BlockTags.WOODEN_FENCES)
+                || state.is(BlockTags.WALLS)
+                || state.is(BlockTags.BEDS)
+                || state.is(BlockTags.WOOL_CARPETS)
+                || state.is(Blocks.COBBLESTONE)
+                || state.is(Blocks.MOSSY_COBBLESTONE)
+                || state.is(Blocks.STONE_BRICKS)
+                || state.is(Blocks.MOSSY_STONE_BRICKS)
+                || state.is(Blocks.CRACKED_STONE_BRICKS)
+                || state.is(Blocks.CHISELED_STONE_BRICKS)
+                || state.is(Blocks.DEEPSLATE_BRICKS)
+                || state.is(Blocks.DEEPSLATE_TILES)
+                || state.is(Blocks.POLISHED_DEEPSLATE)
+                || state.is(Blocks.POLISHED_ANDESITE)
+                || state.is(Blocks.POLISHED_DIORITE)
+                || state.is(Blocks.POLISHED_GRANITE)
+                || state.is(Blocks.BRICKS)
+                || state.is(Blocks.GLASS)
+                || state.is(Blocks.GLASS_PANE)
+                || state.is(Blocks.CRAFTING_TABLE)
+                || state.is(Blocks.FURNACE)
+                || state.is(Blocks.CHEST);
     }
 }

@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:item/handheld",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "bookofdragons:item/book_of_dragons_3d_httyd"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "bookofdragons:item/book_of_dragons_2d_httyd"
+    },
+    "ground": {
+      "parent": "bookofdragons:item/book_of_dragons_2d_httyd"
+    },
+    "fixed": {
+      "parent": "bookofdragons:item/book_of_dragons_2d_httyd"
+    }
+  }
+}

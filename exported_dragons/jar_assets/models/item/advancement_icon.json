@@ -1,0 +1,20 @@
+{
+    "parent": "item/generated",
+    "textures": {
+        "layer0": "bookofdragons:gui/advancements/everything_we_know_about_them"
+    },
+    "overrides": [
+        {
+            "predicate": {
+                "custom_model_data": 1
+            },
+            "model": "bookofdragons:item/advancement_icon_everything_we_know"
+        },
+        {
+            "predicate": {
+                "custom_model_data": 2
+            },
+            "model": "bookofdragons:item/advancement_icon_position_four"
+        }
+    ]
+}

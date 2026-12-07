@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bookofdragons:item/paintball",
+    "layer1": "bookofdragons:item/paintball_ball"
+  }
+}

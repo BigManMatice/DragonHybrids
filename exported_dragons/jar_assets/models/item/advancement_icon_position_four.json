@@ -1,0 +1,6 @@
+{
+    "parent": "item/generated",
+    "textures": {
+        "layer0": "bookofdragons:gui/advancements/position_four_no_three"
+    }
+}

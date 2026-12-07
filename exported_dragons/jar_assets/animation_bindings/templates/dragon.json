@@ -1,0 +1,218 @@
+{
+  "layers": [
+    {"name": "grip", "mode": "weighted", "transition": 4, "mask": "grip_limbs"},
+    {"name": "overlay", "transition": 10, "mask": "no_legs"},
+    {"name": "attack", "transition": 2},
+    {"name": "blink"}
+  ],
+  "controllers": {
+    "grip": {
+      "initial": "open",
+      "any": [{"to": "hold", "when": {"grip": "HOLDING"}}, {"to": "reach", "when": {"grip": "REACHING"}}, {"to": "open"}],
+      "states": {
+        "open": {},
+        "hold": {"play": "grab_hold", "anim_weight": "1.0", "weight_in": 0.3, "weight_out_ticks": 8},
+        "reach": {"play": "grab_reach", "anim_weight": "1.0", "weight_in": 0.3, "weight_out_ticks": 8}
+      }
+    },
+    "overlay": {
+      "initial": "quiet",
+      "active_when": {"fauna_sleeping": false, "is_incapacitated": false},
+      "states": {"quiet": {"dwell": {"min": 160, "max": 360}}}
+    },
+    "attack": {
+      "initial": "still",
+      "any": [
+        {"to": "charge1_hold", "when": {"attack": "CHARGE_START"}},
+        {"to": "charge2", "when": {"attack": "CHARGE_LOOP"}},
+        {"to": "breath_once", "when": {"attack": "FIRING_PROJ"}},
+        {"to": "windup_once", "when": {"attack": "WINDUP"}},
+        {"to": "breath", "when": {"attack": "BREATHING"}},
+        {"to": "bite_once", "when": {"attack": "BITING"}},
+        {"to": "still", "when": {"attack": "NONE", "isMeleeSwinging": false}}
+      ],
+      "states": {
+        "still": {},
+        "charge1_hold": {"play": "charge1", "behavior": "HOLD_ON_LAST_FRAME", "suppress": ["overlay"]},
+        "charge2": {"play": "charge2", "suppress": ["overlay"]},
+        "breath_once": {"play": "breath", "behavior": "PLAY_ONCE", "suppress": ["overlay"]},
+        "windup_once": {"play": "windup", "behavior": "PLAY_ONCE", "suppress": ["overlay"]},
+        "breath": {"play": "breath", "suppress": ["overlay"]},
+        "bite_once": {"play": "bite", "behavior": "PLAY_ONCE", "suppress": ["overlay"]}
+      }
+    }
+  },
+  "events": {
+    "pose.wall_hit.raise": {"sound": "minecraft:entity.generic.big_fall", "cooldown": 10, "wash": 10},
+    "mode.air.ground": {"cooldown": 10, "wash": 8},
+    "body.touch.rebuff": {"sound": "roar", "particle": "minecraft:angry_villager", "cooldown": 20},
+    "body.touch.accept": {"optional": true, "sound": "pet", "particle": "minecraft:heart", "particle_count": 4, "particle_spread": 0.6, "cooldown": 100},
+    "body.touch.decline": {"optional": true, "sound": "growl", "particle": "minecraft:smoke", "cooldown": 20, "particle_count": 3},
+    "body.courtship.rung": {
+      "sound": "minecraft:entity.experience_orb.pickup",
+      "particle": "minecraft:happy_villager",
+      "particle_count": 14,
+      "particle_spread": 0.8,
+      "particle_rise": 0.05
+    },
+    "body.courtship.tamed": {
+      "sound": "minecraft:entity.player.levelup",
+      "particle": "minecraft:heart",
+      "particle_count": 18,
+      "particle_spread": 1.1,
+      "particle_rise": 0.06
+    },
+    "body.hunt.notice": {"optional": true, "sound": "hunt_notice", "particle": "minecraft:crit", "cooldown": 60, "particle_count": 3},
+    "body.play.invite": {"optional": true, "sound": "play_invite", "cooldown": 40},
+    "body.play.caught": {"optional": true, "sound": "play_caught", "particle": "minecraft:heart"},
+    "body.play.won": {
+      "sound": "minecraft:entity.player.levelup",
+      "particle": "minecraft:happy_villager",
+      "particle_count": 12,
+      "particle_spread": 0.6
+    },
+    "drive.warn.begin": {"sound": "roar", "particle": "minecraft:angry_villager", "cooldown": 100},
+    "behavior.space.rung.warn.enter": {"sound": "roar", "particle": "minecraft:angry_villager", "cooldown": 100},
+    "behavior.rival.rung.display.enter": {"sound": "roar", "particle": "minecraft:angry_villager", "cooldown": 1200},
+    "drive.threat.begin": {"optional": true, "sound": "wary_flee", "cooldown": 40},
+    "behavior.rival.rung.duel.enter": {"optional": true, "sound": "wary_fight", "cooldown": 40},
+    "behavior.space.rung.escalate.enter": {"optional": true, "sound": "growl", "cooldown": 40},
+    "drive.noise.begin": {"optional": true, "sound": "curious", "cooldown": 100},
+    "drive.play.begin": {"optional": true, "sound": "friendly", "cooldown": 100},
+    "body.blink": {"layer": "blink", "play": "blink"}
+  },
+  "bone_groups": {
+    "locomotion": {"allow": ["*leg*", "*thigh*", "*paw*", "*foot*", "*metatarsal*", "*forearm*", "*upperarm*"]},
+    "no_legs": {"exclude": ["*leg*", "*thigh*", "*paw*", "*foot*", "*metatarsal*", "*forearm*", "*upperarm*"]}
+  },
+  "steps": {
+    "turn": {
+      "right_leg": ["right", 1.8, 0.55, 25],
+      "left_leg": ["left", 1.8, 0.55, 25],
+      "R_F_arm": ["right", 1.8, 0.55, 25],
+      "L_F_arm": ["left", 1.8, 0.55, 25],
+      "R_B_leg": ["right", 1.5, 0.58, 20],
+      "L_B_leg": ["left", 1.5, 0.58, 20]
+    }
+  },
+  "rig": {
+    "passes": ["size", "attitude", "extract", "body_bank", "swim", "pin_in", "leg_turn", "look", "eyes", "body", "axial", "wings", "limbs", "grip", "pin_out", "hitbox"],
+    "drive": {
+      "ground": {
+        "when": "q.transport_grounded",
+        "rise": 6,
+        "fall": 10,
+        "smooth": 2,
+        "stance": {
+          "fall": 6,
+          "clips": {
+            "ground_bucking": {"when": "q.fauna_bucking"},
+            "invite": {"when": "q.fauna_inviting", "play": "sit"},
+            "sleep": {"when": "q.fauna_sleeping || q.is_incapacitated"},
+            "sit": {"when": "q.is_sitting || q.isbegging"},
+            "warn": {"when": "q.fauna_posturing", "play": "cautious"},
+            "stalk": {"when": "q.fauna_stalking", "play": "prowl"},
+            "eat": {"when": "q.iseating"},
+            "takeoff": {"when": "q.is_charging_takeoff"},
+            "idle": {}
+          }
+        },
+        "motion": {
+          "when": "!q.is_sitting && !q.is_incapacitated && !q.iseating && !q.fauna_bucking",
+          "rise": 4,
+          "clips": {
+            "hand_prowl": {"when": "q.activity_beg && q.fauna_stalking && q.horiz_speed >= 0.015", "clip_steps": true, "play": "walk_prowl", "speed": "$walk_speed", "max": "$walk_rate_max"},
+            "beg_prowl": {"when": "q.activity_beg && q.horiz_speed >= 0.015", "clip_steps": true, "play": "walk_prowl", "speed": "$walk_speed", "max": "$walk_rate_max"},
+            "run_cautious": {"when": "q.fauna_posturing && q.horiz_speed >= $run_from", "clip_steps": true, "speed": "$run_speed", "max": "$run_rate_max"},
+            "walk_cautious": {"when": "q.fauna_posturing && q.horiz_speed >= 0.015", "clip_steps": true, "speed": "$walk_speed", "max": "$walk_rate_max"},
+            "run_prowl": {"when": "q.fauna_stalking && q.horiz_speed >= $run_from", "clip_steps": true, "speed": "$run_speed", "max": "$run_rate_max"},
+            "walk_prowl": {"when": "q.fauna_stalking && q.horiz_speed >= 0.015", "clip_steps": true, "speed": "$walk_speed", "max": "$walk_rate_max"},
+            "stepping": {"when": "q.steps_reverse", "silent": true, "steps": true, "steps_moving": true},
+            "walk_back": {"when": "q.steps_reverse", "clip_steps": true, "play": "walk", "reverse": true, "speed": "$walk_speed", "max": "$walk_rate_max"},
+            "run": {"when": "q.horiz_speed >= $run_from", "clip_steps": true, "speed": "$run_speed", "max": "$run_rate_max"},
+            "walk": {"when": "q.horiz_speed >= 0.015", "clip_steps": true, "speed": "$walk_speed", "max": "$walk_rate_max"},
+            "still": {"when": "!q.iseating && !q.fauna_bucking", "silent": true, "steps": true}
+          }
+        }
+      },
+      "air": {
+        "when": "q.transport_airborne",
+        "rise": 5,
+        "fall": 8,
+        "smooth": 3,
+        "tempo": "1",
+        "beat": {"fly": 360, "flyup": 360, "hover": 360, "boost": 360},
+        "flight": {
+          "clips": {
+            "air_bucking": {"when": "q.fauna_bucking"},
+            "dive": {
+              "when": "math.max(q.is_dodge_rolling, math.max(math.clamp((q.pitch - 5) / 65, 0, 1), math.clamp((q.roll_abs - 45) / 135, 0, 1)) * !q.isdivebreaking * !q.isbraking * !q.isboosting * !q.isaccelerating)",
+              "rise": 3,
+              "fall": 16
+            },
+            "hover": {"when": "q.fauna_wall_hit || q.is_hovering"},
+            "divebreak": {"when": "q.isdivebreaking"},
+            "airbrake": {"when": "q.isbraking"},
+            "boost": {"when": "q.isboosting"},
+            "flyup": {"when": "q.is_climbing || (q.horiz_speed < 0.01 && q.vert_speed > 0.08)"},
+            "fly": {"when": "q.isaccelerating && !q.fauna_gliding"},
+            "glide": {}
+          }
+        }
+      },
+      "water": {
+        "when": "q.transport_aquatic",
+        "rise": 10,
+        "fall": 10,
+        "stance": {"clips": {"idle": {}}}
+      }
+    },
+    "prefixes": ["", "left_", "right_"],
+    "tracked": {"mouth": "muzzle"},
+    "axial": {
+      "drives": {
+        "groups": [
+          {
+            "lead": true,
+            "bones": ["upper_torso", "neck1", "neck2", "neck3", "neck4", "neck5", "neck6", "head0"],
+            "strength": [0.32, 0.8],
+            "decay": [0.53, 0.35],
+            "max_bend": [6, 20],
+            "rows": {
+              "upper_torso": [0.32, 0.53, 6],
+              "neck1": [0.4, 0.5, 8],
+              "neck2": [0.45, 0.47, 10],
+              "neck3": [0.52, 0.44, 12],
+              "neck4": [0.58, 0.41, 14],
+              "neck5": [0.65, 0.38, 16],
+              "neck6": [0.72, 0.35, 18],
+              "head0": [0.8, 0.35, 20]
+            }
+          },
+          {
+            "bones": ["lower_torso", "tail", "tail1", "tail2", "tail3", "tail4", "tail5", "tail6", "tail7", "tail8", "tail9", "tail10", "tail11"],
+            "strength": [0.38, 0.48],
+            "decay": [0.8, 0.96],
+            "max_bend": [6, 15],
+            "rows": {
+              "lower_torso": [0.38, 0.8, 6],
+              "tail": [0.4, 0.82, 8],
+              "tail1": [0.4, 0.82, 8],
+              "tail2": [0.42, 0.84, 10],
+              "tail3": [0.43, 0.86, 11],
+              "tail4": [0.44, 0.87, 12],
+              "tail5": [0.45, 0.88, 12],
+              "tail6": [0.46, 0.89, 13],
+              "tail7": [0.47, 0.9, 13],
+              "tail8": [0.47, 0.92, 14],
+              "tail9": [0.48, 0.93, 14],
+              "tail10": [0.48, 0.95, 15],
+              "tail11": [0.48, 0.96, 15]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "wall_hit": {"push_off_ticks": 8}
+}
