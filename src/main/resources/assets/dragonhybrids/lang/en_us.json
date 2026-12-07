@@ -1,3 +1,5 @@
 {
-  "item.dragonhybrids.scent_swab": "Scent Swab"
+    "item.dragonhybrids.scent_swab":  "Scent Swab",
+    "block.dragonhybrids.dragon_feeder":  "Dragon Feeder",
+    "container.dragonhybrids.dragon_feeder":  "Dragon Feeder"
 }

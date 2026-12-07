@@ -1,4 +1,5 @@
 package com.dragonhybrids;
+import com.dragonhybrids.registry.DragonFeederRegistry;
 
 
 import net.neoforged.bus.api.EventPriority;
@@ -21,6 +22,7 @@ public class DragonHybridsMod {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public DragonHybridsMod(IEventBus modEventBus, ModContainer modContainer) {
+        DragonFeederRegistry.register(modEventBus);
         modContainer.registerConfig(Type.COMMON, ModConfig.SPEC);
 
         HybridAttachments.ATTACHMENT_TYPES.register(modEventBus);
