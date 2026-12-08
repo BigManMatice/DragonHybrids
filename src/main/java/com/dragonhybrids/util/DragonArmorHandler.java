@@ -147,7 +147,7 @@ public final class DragonArmorHandler {
         DragonBase dragon = unwrapDragon(event.getEntity());
         if (dragon == null) return;
 
-        DragonArmorData armor = dragon.getData(HybridAttachments.DRAGON_ARMOR);
+        DragonArmorData armor = armoredDragon.getData(HybridAttachments.DRAGON_ARMOR);
         if (armor.isEmpty()) return;
 
         DamageSource source = event.getSource();
