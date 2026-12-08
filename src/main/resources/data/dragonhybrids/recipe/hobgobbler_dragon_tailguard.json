@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "dragon_tailguard",
+  "pattern": [ " S ", "SFS", " S " ],
+  "key": {
+    "S": { "item": "bookofdragons:hobgobbler_scales" },
+    "F": { "item": "bookofdragons:fireproof_scalemail" }
+  },
+  "result": {
+    "id": "dragonhybrids:hobgobbler_dragon_tailguard",
+    "count": 1
+  }
+}

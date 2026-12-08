@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_scale": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": ["bookofdragons:zippleback_scales"] }] }
+    },
+    "has_scalemail": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": ["bookofdragons:fireproof_scalemail"] }] }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipe": "dragonhybrids:hideouszippleback_dragon_helm" }
+    }
+  },
+  "requirements": [["has_scale", "has_scalemail", "has_the_recipe"]],
+  "rewards": { "recipes": ["dragonhybrids:hideouszippleback_dragon_helm"] }
+}

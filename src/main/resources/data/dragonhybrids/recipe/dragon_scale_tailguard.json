@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "dragon_tailguard",
+  "pattern": [ " S ", "SFS", " S " ],
+  "key": {
+    "S": { "tag": "bookofdragons:dragon_scales" },
+    "F": { "item": "bookofdragons:fireproof_scalemail" }
+  },
+  "result": {
+    "id": "dragonhybrids:dragon_scale_tailguard",
+    "count": 1
+  }
+}

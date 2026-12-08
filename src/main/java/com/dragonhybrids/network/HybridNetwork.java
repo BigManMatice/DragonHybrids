@@ -23,6 +23,11 @@ public final class HybridNetwork {
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
+        registrar.playToClient(
+                SyncDragonArmorPayload.TYPE,
+                SyncDragonArmorPayload.STREAM_CODEC,
+                SyncDragonArmorPayload::handleClient
+        );
         registrar.playToClient(NightFuryEchoPulsePayload.TYPE, NightFuryEchoPulsePayload.STREAM_CODEC, NightFuryEchoPulsePayload::handleClient);
         registrar.playToClient(
                 NadderScentTrailPayload.TYPE,
@@ -107,5 +112,15 @@ public final class HybridNetwork {
     public static void syncHybridNamesToPlayer(ServerPlayer player, Map<UUID, HybridNameRegistry.Entry> entries) {
         if (player == null || entries == null || entries.isEmpty()) return;
         PacketDistributor.sendToPlayer(player, new SyncHybridNamesPayload(entries));
+    }
+
+    public static void syncArmorToTracking(Entity entity, com.dragonhybrids.data.DragonArmorData armor) {
+        if (!entity.level().isClientSide) {
+            PacketDistributor.sendToPlayersTrackingEntity(entity, new SyncDragonArmorPayload(entity.getId(), armor));
+        }
+    }
+
+    public static void syncArmorToPlayer(ServerPlayer player, Entity entity, com.dragonhybrids.data.DragonArmorData armor) {
+        PacketDistributor.sendToPlayer(player, new SyncDragonArmorPayload(entity.getId(), armor));
     }
 }

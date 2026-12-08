@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_scalemail": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": ["bookofdragons:fireproof_scalemail"] }] }
+    },
+    "has_scales": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "#bookofdragons:dragon_scales" }] }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipe": "dragonhybrids:dragon_scale_tailguard" }
+    }
+  },
+  "requirements": [["has_scalemail", "has_scales", "has_the_recipe"]],
+  "rewards": { "recipes": ["dragonhybrids:dragon_scale_tailguard"] }
+}

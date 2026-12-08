@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "dragon_chestplate",
+  "pattern": [ "S S", "SFS", "SSS" ],
+  "key": {
+    "S": { "item": "bookofdragons:terrible_terror_scales" },
+    "F": { "item": "bookofdragons:fireproof_scalemail" }
+  },
+  "result": {
+    "id": "dragonhybrids:terribleterror_dragon_chestplate",
+    "count": 1
+  }
+}

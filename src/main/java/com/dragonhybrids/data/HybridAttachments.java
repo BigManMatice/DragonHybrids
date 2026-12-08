@@ -21,5 +21,9 @@ public final class HybridAttachments {
                     .copyOnDeath()
                     .build());
 
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<DragonArmorData>> DRAGON_ARMOR =
+            ATTACHMENT_TYPES.register("dragon_armor", () -> AttachmentType.builder(() -> DragonArmorData.EMPTY)
+                    .serialize(DragonArmorData.CODEC)
+                    .build());
     private HybridAttachments() {}
 }

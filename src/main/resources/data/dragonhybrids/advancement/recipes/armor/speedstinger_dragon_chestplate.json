@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_scale": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": ["bookofdragons:speed_stinger_scales"] }] }
+    },
+    "has_scalemail": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": ["bookofdragons:fireproof_scalemail"] }] }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipe": "dragonhybrids:speedstinger_dragon_chestplate" }
+    }
+  },
+  "requirements": [["has_scale", "has_scalemail", "has_the_recipe"]],
+  "rewards": { "recipes": ["dragonhybrids:speedstinger_dragon_chestplate"] }
+}

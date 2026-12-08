@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "dragon_helm",
+  "pattern": [ "SFS", "S S" ],
+  "key": {
+    "S": { "item": "bookofdragons:speed_stinger_scales" },
+    "F": { "item": "bookofdragons:fireproof_scalemail" }
+  },
+  "result": {
+    "id": "dragonhybrids:speedstinger_dragon_helm",
+    "count": 1
+  }
+}

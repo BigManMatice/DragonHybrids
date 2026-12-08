@@ -49,6 +49,7 @@ public final class NightFuryUtilityHandler {
     public static final int ECHO_SONAR_DURATION_TICKS = 180;
     private static final double CAVE_SCAN_RADIUS = 96.0D;
     private static final int GLOW_DURATION_TICKS = 200;
+    private static final int MAX_ECHO_BLOCK_LIGHT = 4;
 
     private static final Map<UUID, Long> LAST_FOLLOW_PULSE = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_MANUAL_PULSE = new ConcurrentHashMap<>();
@@ -346,26 +347,64 @@ public final class NightFuryUtilityHandler {
         return path.contains("rattle") && path.contains("staff");
     }
 
+    private static boolean hasActiveCaveLanternNearby(net.magister.bookofdragons.entity.base.dragon.DragonBase dragon, ServerLevel level) {
+        HybridData selfData = dragon.getData(HybridAttachments.HYBRID_DATA);
+        if (selfData != null && selfData.caveLantern()) {
+            return true;
+        }
+
+        AABB searchBox = dragon.getBoundingBox().inflate(18.0D);
+        for (net.magister.bookofdragons.entity.base.dragon.DragonBase other : level.getEntitiesOfClass(
+                net.magister.bookofdragons.entity.base.dragon.DragonBase.class, searchBox)) {
+            if (!other.isAlive() || !other.isTame()) continue;
+            HybridData otherData = other.getData(HybridAttachments.HYBRID_DATA);
+            if (otherData != null && otherData.caveLantern()) {
+                return true;
+            }
+        }
+
+        for (Player player : level.getEntitiesOfClass(Player.class, searchBox)) {
+            if (player.getShoulderEntityLeft().getBoolean("DragonHybridsLanternOn")
+                    || player.getShoulderEntityRight().getBoolean("DragonHybridsLanternOn")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static boolean isInCave(net.magister.bookofdragons.entity.base.dragon.DragonBase dragon, ServerLevel level) {
         BlockPos pos = dragon.blockPosition();
         if (level.canSeeSky(pos)) {
             return false;
         }
 
-        // Under a single block, tree, or inside a windowed building, side skylight stays high (> 2)
+        // Reject surface overhangs, trees, or windowed buildings
         if (level.getBrightness(LightLayer.SKY, pos) > 2) {
             return false;
         }
 
-        // Verify the ceiling overhead is natural terrain (and not just a 1-block overhang or building roof)
+        boolean ignoreLanternLight = hasActiveCaveLanternNearby(dragon, level);
+
+        // Reject lit areas or underground bases unless light comes from a dragon's Cave Lantern Mode
+        if (!ignoreLanternLight && (level.getBrightness(LightLayer.BLOCK, pos) > MAX_ECHO_BLOCK_LIGHT
+                || level.getBrightness(LightLayer.BLOCK, pos.above()) > MAX_ECHO_BLOCK_LIGHT)) {
+            return false;
+        }
+
+        // Verify the ceiling overhead is natural terrain (not a building or base ceiling)
         int naturalCeilingBlocks = 0;
         int maxScanY = Math.min(level.getMaxBuildHeight() - 1, pos.getY() + 24);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         for (int y = pos.getY() + 1; y <= maxScanY; y++) {
             cursor.set(pos.getX(), y, pos.getZ());
             BlockState state = level.getBlockState(cursor);
-            if (state.isAir()) continue;
-            if (isBuildingBlock(state)) {
+            if (state.isAir() || state.is(Blocks.LIGHT)) {
+                if (!ignoreLanternLight && level.getBrightness(LightLayer.BLOCK, cursor) > MAX_ECHO_BLOCK_LIGHT) {
+                    return false;
+                }
+                continue;
+            }
+            if (isBuildingOrBaseBlock(state)) {
                 return false;
             }
             if (isNaturalCaveBlock(state)) {
@@ -379,16 +418,21 @@ public final class NightFuryUtilityHandler {
             return false;
         }
 
-        // Sample surrounding walls/floor within 5 blocks to reject enclosed player houses/bases
+        // Sample surrounding walls/floor/air within 6 blocks to reject underground bases
         int naturalSurroundings = 0;
-        int buildingSurroundings = 0;
+        int baseSurroundings = 0;
         for (Direction dir : Direction.values()) {
-            for (int dist = 1; dist <= 5; dist++) {
+            for (int dist = 1; dist <= 6; dist++) {
                 cursor.setWithOffset(pos, dir.getStepX() * dist, dir.getStepY() * dist, dir.getStepZ() * dist);
                 BlockState state = level.getBlockState(cursor);
-                if (state.isAir()) continue;
-                if (isBuildingBlock(state)) {
-                    buildingSurroundings++;
+                if (state.isAir() || state.is(Blocks.LIGHT)) {
+                    if (!ignoreLanternLight && level.getBrightness(LightLayer.BLOCK, cursor) > MAX_ECHO_BLOCK_LIGHT) {
+                        return false;
+                    }
+                    continue;
+                }
+                if (isBuildingOrBaseBlock(state)) {
+                    baseSurroundings++;
                 } else if (isNaturalCaveBlock(state)) {
                     naturalSurroundings++;
                 }
@@ -396,29 +440,11 @@ public final class NightFuryUtilityHandler {
             }
         }
 
-        if (buildingSurroundings > 0 || naturalSurroundings < 3) {
+        if (baseSurroundings > 0 || naturalSurroundings < 3) {
             return false;
         }
 
-        // True underground cave, or deep mountain/hillside cavern with near-zero skylight
         return pos.getY() < level.getSeaLevel() - 6 || level.getBrightness(LightLayer.SKY, pos) <= 1;
-    }
-
-
-
-    private static boolean isNightFuryOrHybrid(net.magister.bookofdragons.entity.base.dragon.DragonBase dragon, HybridData data) {
-        if (dragon instanceof net.magister.bookofdragons.entity.custom.dragon.NightfuryEntity) return true;
-        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(dragon.getType());
-        if (id != null && id.getPath().contains("nightfury")) return true;
-        if (data != null && data.isHybrid()) {
-            if ("nightfury".equalsIgnoreCase(data.motherSpecies())
-                    || "nightfury".equalsIgnoreCase(data.fatherSpecies())
-                    || "nightfury".equalsIgnoreCase(data.abilitySpecies())
-                    || "nightfury".equalsIgnoreCase(data.breathSpecies())) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private static boolean isNaturalCaveBlock(BlockState state) {
@@ -455,18 +481,38 @@ public final class NightFuryUtilityHandler {
                 || state.is(Blocks.SNOW_BLOCK);
     }
 
-    private static boolean isBuildingBlock(BlockState state) {
-        return state.is(BlockTags.PLANKS)
+    private static boolean isBuildingOrBaseBlock(BlockState state) {
+        if (state.isAir() || state.is(Blocks.LIGHT)) {
+            return false;
+        }
+        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        if (blockId != null && "liberanimalium".equals(blockId.getNamespace())) {
+            return false;
+        }
+        return state.getLightEmission() > MAX_ECHO_BLOCK_LIGHT
+                || state.is(BlockTags.PLANKS)
                 || state.is(BlockTags.LOGS)
                 || state.is(BlockTags.WOOL)
-                || state.is(BlockTags.WOODEN_SLABS)
-                || state.is(BlockTags.WOODEN_STAIRS)
-                || state.is(BlockTags.WOODEN_DOORS)
-                || state.is(BlockTags.WOODEN_TRAPDOORS)
-                || state.is(BlockTags.WOODEN_FENCES)
+                || state.is(BlockTags.SLABS)
+                || state.is(BlockTags.STAIRS)
+                || state.is(BlockTags.DOORS)
+                || state.is(BlockTags.TRAPDOORS)
+                || state.is(BlockTags.FENCES)
                 || state.is(BlockTags.WALLS)
                 || state.is(BlockTags.BEDS)
                 || state.is(BlockTags.WOOL_CARPETS)
+                || state.is(BlockTags.CANDLES)
+                || state.is(BlockTags.CAMPFIRES)
+                || state.is(Blocks.TORCH)
+                || state.is(Blocks.WALL_TORCH)
+                || state.is(Blocks.SOUL_TORCH)
+                || state.is(Blocks.SOUL_WALL_TORCH)
+                || state.is(Blocks.LANTERN)
+                || state.is(Blocks.SOUL_LANTERN)
+                || state.is(Blocks.GLOWSTONE)
+                || state.is(Blocks.SEA_LANTERN)
+                || state.is(Blocks.SHROOMLIGHT)
+                || state.is(Blocks.REDSTONE_LAMP)
                 || state.is(Blocks.COBBLESTONE)
                 || state.is(Blocks.MOSSY_COBBLESTONE)
                 || state.is(Blocks.STONE_BRICKS)
@@ -484,6 +530,28 @@ public final class NightFuryUtilityHandler {
                 || state.is(Blocks.GLASS_PANE)
                 || state.is(Blocks.CRAFTING_TABLE)
                 || state.is(Blocks.FURNACE)
-                || state.is(Blocks.CHEST);
+                || state.is(Blocks.BLAST_FURNACE)
+                || state.is(Blocks.SMOKER)
+                || state.is(Blocks.CHEST)
+                || state.is(Blocks.BARREL);
     }
+
+
+
+    private static boolean isNightFuryOrHybrid(net.magister.bookofdragons.entity.base.dragon.DragonBase dragon, HybridData data) {
+        if (dragon instanceof net.magister.bookofdragons.entity.custom.dragon.NightfuryEntity) return true;
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(dragon.getType());
+        if (id != null && id.getPath().contains("nightfury")) return true;
+        if (data != null && data.isHybrid()) {
+            if ("nightfury".equalsIgnoreCase(data.motherSpecies())
+                    || "nightfury".equalsIgnoreCase(data.fatherSpecies())
+                    || "nightfury".equalsIgnoreCase(data.abilitySpecies())
+                    || "nightfury".equalsIgnoreCase(data.breathSpecies())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
 }

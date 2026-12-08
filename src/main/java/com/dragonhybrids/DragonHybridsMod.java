@@ -27,6 +27,7 @@ public class DragonHybridsMod {
 
         HybridAttachments.ATTACHMENT_TYPES.register(modEventBus);
         com.dragonhybrids.item.ModItems.register(modEventBus);
+        com.dragonhybrids.item.ScaleArmorAttuneRecipe.register(modEventBus);
         modEventBus.addListener(HybridNetwork::registerPayloads);
 
         NeoForge.EVENT_BUS.register(new HybridLifecycleEvents());
@@ -37,6 +38,10 @@ public class DragonHybridsMod {
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.NightmareUtilityHandler::onEntityLeaveLevel);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.ZipplebackUtilityHandler::onEntityLeaveLevel);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.NightFuryUtilityHandler::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.DragonArmorHandler::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.DragonArmorHandler::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.DragonArmorHandler::onPostDamage);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.DragonArmorHandler::onLivingDeath);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.CaveCompanionHandler::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.ZipplebackUtilityHandler::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.CaveCompanionHandler::onLevelTickPost);

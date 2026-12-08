@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dragonhybrids:item/dragon_scale_helm"
+  }
+}

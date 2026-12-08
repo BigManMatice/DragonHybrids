@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "dragon_chestplate",
+  "pattern": [ "S S", "SFS", "SSS" ],
+  "key": {
+    "S": { "tag": "bookofdragons:dragon_scales" },
+    "F": { "item": "bookofdragons:fireproof_scalemail" }
+  },
+  "result": {
+    "id": "dragonhybrids:dragon_scale_chestplate",
+    "count": 1
+  }
+}
