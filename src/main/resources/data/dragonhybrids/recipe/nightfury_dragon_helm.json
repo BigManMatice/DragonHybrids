@@ -1,11 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "group": "dragon_helm",
-  "pattern": [ "SFS", "S S" ],
+  "pattern": [
+    "SES",
+    "SPS"
+  ],
   "key": {
+    "P": { "item": "dragonhybrids:pressed_dragon_helm_plate" },
     "S": { "item": "bookofdragons:nightfury_scales" },
-    "F": { "item": "bookofdragons:fireproof_scalemail" }
+    "E": { "item": "minecraft:echo_shard" }
   },
   "result": {
     "id": "dragonhybrids:nightfury_dragon_helm",

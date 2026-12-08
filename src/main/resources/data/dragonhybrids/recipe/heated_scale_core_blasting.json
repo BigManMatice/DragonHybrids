@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "bookofdragons:fireproof_scalemail"
+  },
+  "result": {
+    "id": "dragonhybrids:heated_scale_core",
+    "count": 1
+  },
+  "experience": 0.4,
+  "cookingtime": 120
+}

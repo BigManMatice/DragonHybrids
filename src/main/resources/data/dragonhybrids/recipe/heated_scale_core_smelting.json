@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "bookofdragons:fireproof_scalemail"
+  },
+  "result": {
+    "id": "dragonhybrids:heated_scale_core",
+    "count": 1
+  },
+  "experience": 0.2,
+  "cookingtime": 240
+}

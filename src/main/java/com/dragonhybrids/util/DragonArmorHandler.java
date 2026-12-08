@@ -138,6 +138,12 @@ public final class DragonArmorHandler {
 
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        DragonBase armoredDragon = unwrapDragon(event.getEntity());
+        if (armoredDragon != null && !armoredDragon.level().isClientSide()) {
+            DragonArmorData armor = armoredDragon.getData(HybridAttachments.DRAGON_ARMOR);
+            double mitigation = computeEquippedScaleMitigation(armor, event.getSource());
+            if (mitigation > 0.0D) event.setAmount((float) Math.max(0.5D, event.getAmount() * (1.0D - mitigation)));
+        }
         DragonBase dragon = unwrapDragon(event.getEntity());
         if (dragon == null) return;
 
@@ -243,5 +249,27 @@ public final class DragonArmorHandler {
             ItemEntity drop = new ItemEntity(dragon.level(), dragon.getX(), dragon.getY() + 0.6D, dragon.getZ(), stack);
             dragon.level().addFreshEntity(drop);
         }
+    }
+
+    private static double computeEquippedScaleMitigation(DragonArmorData armor, DamageSource source) {
+        if (armor == null || armor.isEmpty()) return 0.0D;
+        if (source.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)) return 0.0D;
+        double headTier = slotTierWeight(armor.headItem(), armor.headSpecies(), 0.08D);
+        double chestTier = slotTierWeight(armor.chestItem(), armor.chestSpecies(), 0.14D);
+        double tailTier = slotTierWeight(armor.tailItem(), armor.tailSpecies(), 0.08D);
+        double mitigation = headTier + chestTier + tailTier;
+        if (armor.equippedCount() >= 3) mitigation += 0.05D;
+        if (source.is(DamageTypeTags.BYPASSES_ARMOR) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) mitigation *= 0.65D;
+        return Math.min(0.45D, Math.max(0.0D, mitigation));
+    }
+
+    private static double slotTierWeight(String itemId, String species, double baseWeight) {
+        if (itemId == null || itemId.isEmpty()) return 0.0D;
+        String normId = itemId.toLowerCase(java.util.Locale.ROOT);
+        String normSp = DragonArmorData.normalizeSpecies(species);
+        double tierMult = 1.0D;
+        if (normId.contains("netherite") || normId.contains("dragonsteel")) tierMult = 1.25D;
+        else if (!normSp.isEmpty()) tierMult = 1.12D;
+        return baseWeight * tierMult;
     }
 }

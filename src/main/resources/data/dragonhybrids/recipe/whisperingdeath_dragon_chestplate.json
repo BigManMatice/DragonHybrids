@@ -1,11 +1,15 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "group": "dragon_chestplate",
-  "pattern": [ "S S", "SFS", "SSS" ],
+  "pattern": [
+    "S S",
+    "EPE",
+    "SSS"
+  ],
   "key": {
+    "P": { "item": "dragonhybrids:pressed_dragon_chest_plate" },
     "S": { "item": "bookofdragons:whisperingdeath_scales" },
-    "F": { "item": "bookofdragons:fireproof_scalemail" }
+    "E": { "item": "minecraft:crying_obsidian" }
   },
   "result": {
     "id": "dragonhybrids:whisperingdeath_dragon_chestplate",

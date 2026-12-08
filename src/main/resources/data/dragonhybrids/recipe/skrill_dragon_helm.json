@@ -1,11 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "group": "dragon_helm",
-  "pattern": [ "SFS", "S S" ],
+  "pattern": [
+    "SES",
+    "SPS"
+  ],
   "key": {
+    "P": { "item": "dragonhybrids:pressed_dragon_helm_plate" },
     "S": { "item": "bookofdragons:skrill_scales" },
-    "F": { "item": "bookofdragons:fireproof_scalemail" }
+    "E": { "item": "minecraft:lightning_rod" }
   },
   "result": {
     "id": "dragonhybrids:skrill_dragon_helm",

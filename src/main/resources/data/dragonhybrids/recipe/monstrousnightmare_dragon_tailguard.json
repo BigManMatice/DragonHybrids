@@ -1,11 +1,15 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "group": "dragon_tailguard",
-  "pattern": [ " S ", "SFS", " S " ],
+  "pattern": [
+    "SES",
+    " P ",
+    " S "
+  ],
   "key": {
-    "S": { "item": "bookofdragons:nightmare_scales" },
-    "F": { "item": "bookofdragons:fireproof_scalemail" }
+    "P": { "item": "dragonhybrids:pressed_dragon_tail_plate" },
+    "S": { "item": "bookofdragons:monstrousnightmare_scales" },
+    "E": { "item": "minecraft:magma_cream" }
   },
   "result": {
     "id": "dragonhybrids:monstrousnightmare_dragon_tailguard",

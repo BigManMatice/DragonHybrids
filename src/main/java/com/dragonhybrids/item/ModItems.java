@@ -28,6 +28,22 @@ public final class ModItems {
 
     public static final List<DeferredItem<DragonScaleArmorItem>> ALL_SPECIES_ARMOR = new ArrayList<>();
 
+        public static final DeferredItem<Item> HEATED_SCALE_CORE = ITEMS.register(
+            "heated_scale_core",
+            () -> new Item(new Item.Properties().stacksTo(16).fireResistant())
+    );
+    public static final DeferredItem<Item> PRESSED_DRAGON_HELM_PLATE = ITEMS.register(
+            "pressed_dragon_helm_plate",
+            () -> new Item(new Item.Properties().stacksTo(16).fireResistant())
+    );
+    public static final DeferredItem<Item> PRESSED_DRAGON_CHEST_PLATE = ITEMS.register(
+            "pressed_dragon_chest_plate",
+            () -> new Item(new Item.Properties().stacksTo(16).fireResistant())
+    );
+    public static final DeferredItem<Item> PRESSED_DRAGON_TAIL_PLATE = ITEMS.register(
+            "pressed_dragon_tail_plate",
+            () -> new Item(new Item.Properties().stacksTo(16).fireResistant())
+    );
     public static final DeferredItem<ScentSwabItem> SCENT_SWAB = ITEMS.register(
             "scent_swab",
             () -> new ScentSwabItem(new Item.Properties().stacksTo(64))

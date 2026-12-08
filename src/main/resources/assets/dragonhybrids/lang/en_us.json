@@ -1,4 +1,4 @@
-{
+﻿{
     "itemGroup.dragonhybrids.main":  "Dragon Hybrids",
     "item.dragonhybrids.scent_swab":  "Scent Swab",
     "item.dragonhybrids.dragon_scale_helm":  "Scale-Forged Dragon Helm",
@@ -35,5 +35,9 @@
     "item.dragonhybrids.terribleterror_dragon_tailguard":  "Terrible Terror Dragon Tailguard",
     "item.dragonhybrids.hobgobbler_dragon_helm":  "Hobgobbler Dragon Helm",
     "item.dragonhybrids.hobgobbler_dragon_chestplate":  "Hobgobbler Dragon Chestplate",
-    "item.dragonhybrids.hobgobbler_dragon_tailguard":  "Hobgobbler Dragon Tailguard"
+    "item.dragonhybrids.hobgobbler_dragon_tailguard":  "Hobgobbler Dragon Tailguard",
+    "item.dragonhybrids.pressed_dragon_tail_plate":  "Pressed Dragon Tail Plate",
+    "item.dragonhybrids.pressed_dragon_chest_plate":  "Pressed Dragon Chest Plate",
+    "item.dragonhybrids.heated_scale_core":  "Heated Scale Core",
+    "item.dragonhybrids.pressed_dragon_helm_plate":  "Pressed Dragon Helm Plate"
 }

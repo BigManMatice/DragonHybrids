@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SHS",
+    " S ",
+    " I "
+  ],
+  "key": {
+    "H": { "item": "dragonhybrids:heated_scale_core" },
+    "S": { "tag": "bookofdragons:dragon_scales" },
+    "I": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "id": "dragonhybrids:pressed_dragon_tail_plate",
+    "count": 1
+  }
+}

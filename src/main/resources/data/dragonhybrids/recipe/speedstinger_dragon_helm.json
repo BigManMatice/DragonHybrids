@@ -1,11 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "group": "dragon_helm",
-  "pattern": [ "SFS", "S S" ],
+  "pattern": [
+    "SES",
+    "SPS"
+  ],
   "key": {
+    "P": { "item": "dragonhybrids:pressed_dragon_helm_plate" },
     "S": { "item": "bookofdragons:speed_stinger_scales" },
-    "F": { "item": "bookofdragons:fireproof_scalemail" }
+    "E": { "item": "minecraft:phantom_membrane" }
   },
   "result": {
     "id": "dragonhybrids:speedstinger_dragon_helm",
