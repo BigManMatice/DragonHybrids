@@ -24,6 +24,7 @@ public class DragonFeederScreen extends AbstractContainerScreen<DragonFeederMenu
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        
         this.renderTooltip(graphics, mouseX, mouseY);
     }
 
@@ -32,5 +33,10 @@ public class DragonFeederScreen extends AbstractContainerScreen<DragonFeederMenu
         int x = (this.width - this.imageWidth) / 2;
         int y = (this.height - this.imageHeight) / 2;
         graphics.blit(CONTAINER_TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight);
+    }
+
+    @Override
+    protected void renderBlurredBackground(float partialTick) {
+        // Disabled: prevent Minecraft 1.21 menu blur shader from blurring custom GUI panels
     }
 }

@@ -1,10 +1,14 @@
 package com.dragonhybrids.util;
 
 import com.dragonhybrids.config.ModConfig;
+import com.dragonhybrids.data.DragonArmorData;
+import com.dragonhybrids.data.DragonGeneticsData;
 import com.dragonhybrids.data.HybridAttachments;
 import com.dragonhybrids.data.HybridData;
 import com.dragonhybrids.data.HybridNameRegistry;
 import com.dragonhybrids.network.HybridNetwork;
+import com.dragonhybrids.network.OpenDragonGeneticsScreenPayload;
+import net.dragonbond.data.DragonBondData;
 import net.dragonbond.gender.Gender;
 import net.dragonbond.gender.Genders;
 import net.magister.bookofdragons.entity.ability.GasIgniteAbility;
@@ -36,6 +40,7 @@ import java.util.Map;
 
 public final class HybridHelper {
     public static final String NBT_HYBRID_ROOT = "DragonHybridsData";
+    public static final String NBT_GENETICS_ROOT = "DragonHybridsGenetics";
     public static final String NBT_MOTHER_SPECIES = "MotherSpecies";
     public static final String NBT_FATHER_SPECIES = "FatherSpecies";
     public static final String NBT_RESOLVED_SPECIES = "ResolvedSpecies";
@@ -49,6 +54,19 @@ public final class HybridHelper {
             ResourceLocation.fromNamespaceAndPath("dragonhybrids", "hybrid_vigor_armor");
     private static final ResourceLocation HYBRID_SCALE_MOD =
             ResourceLocation.fromNamespaceAndPath("dragonhybrids", "hybrid_scale");
+
+    private static final ResourceLocation GENE_HEALTH_MOD =
+            ResourceLocation.fromNamespaceAndPath("dragonhybrids", "gene_vitality_health");
+    private static final ResourceLocation GENE_DAMAGE_MOD =
+            ResourceLocation.fromNamespaceAndPath("dragonhybrids", "gene_bite_damage");
+    private static final ResourceLocation GENE_ARMOR_MOD =
+            ResourceLocation.fromNamespaceAndPath("dragonhybrids", "gene_scale_armor");
+    private static final ResourceLocation GENE_TOUGHNESS_MOD =
+            ResourceLocation.fromNamespaceAndPath("dragonhybrids", "gene_scale_toughness");
+    private static final ResourceLocation GENE_SPEED_MOD =
+            ResourceLocation.fromNamespaceAndPath("dragonhybrids", "gene_stride_speed");
+    private static final ResourceLocation GENE_FLY_SPEED_MOD =
+            ResourceLocation.fromNamespaceAndPath("dragonhybrids", "gene_wing_speed");
 
     private static final ResourceLocation GAS_BREATH_ATTACK_ID =
             ResourceLocation.fromNamespaceAndPath("bookofdragons", "gas_breath");
@@ -80,6 +98,33 @@ public final class HybridHelper {
     );
 
     private HybridHelper() {}
+
+    public static DragonGeneticsData ensureGenetics(DragonBase dragon) {
+        DragonGeneticsData current = dragon.getData(HybridAttachments.DRAGON_GENETICS);
+        if (!current.initialized()) {
+            current = DragonGeneticsData.rollWild(getSpeciesKey(dragon), dragon.getRandom());
+            dragon.setData(HybridAttachments.DRAGON_GENETICS, current);
+        }
+        return current;
+    }
+
+    public static void applyGeneticAttributes(DragonBase dragon) {
+        if (dragon == null) return;
+        DragonGeneticsData genes = ensureGenetics(dragon);
+
+        double prevRatio = dragon.getMaxHealth() > 0.0f ? (dragon.getHealth() / dragon.getMaxHealth()) : 1.0D;
+
+        applyOrReplaceModifier(dragon.getAttribute(Attributes.MAX_HEALTH), GENE_HEALTH_MOD, genes.healthBonusRatio(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        applyOrReplaceModifier(dragon.getAttribute(Attributes.ATTACK_DAMAGE), GENE_DAMAGE_MOD, genes.biteBonusRatio(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        applyOrReplaceModifier(dragon.getAttribute(Attributes.ARMOR), GENE_ARMOR_MOD, genes.bonusBaseArmor(), AttributeModifier.Operation.ADD_VALUE);
+        applyOrReplaceModifier(dragon.getAttribute(Attributes.ARMOR_TOUGHNESS), GENE_TOUGHNESS_MOD, genes.bonusArmorToughness(), AttributeModifier.Operation.ADD_VALUE);
+        applyOrReplaceModifier(dragon.getAttribute(Attributes.MOVEMENT_SPEED), GENE_SPEED_MOD, genes.speedBonusRatio(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        applyOrReplaceModifier(dragon.getAttribute(Attributes.FLYING_SPEED), GENE_FLY_SPEED_MOD, genes.speedBonusRatio(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+
+        if (prevRatio >= 0.99D || dragon.tickCount <= 5) {
+            dragon.setHealth(dragon.getMaxHealth());
+        }
+    }
 
     public static boolean canCrossBreed(DragonBase a, DragonBase b) {
         if (!ModConfig.ENABLE_CROSS_BREEDING.get()) {
@@ -157,6 +202,29 @@ public final class HybridHelper {
         return (random.nextDouble() * total) < wMother ? motherKey : fatherKey;
     }
 
+    public static String rollTraitWithRecessives(
+            String motherActive, String fatherActive,
+            String motherRecessive, String fatherRecessive,
+            RandomSource random
+    ) {
+        // Mendelian recessive expressivity: if both parents carry the same hidden recessive gene, 35% chance to express it!
+        if (motherRecessive != null && !motherRecessive.isEmpty() && fatherRecessive != null && !fatherRecessive.isEmpty()) {
+            String mRecNorm = HybridData.rawPath(motherRecessive).replace("_", "");
+            String fRecNorm = HybridData.rawPath(fatherRecessive).replace("_", "");
+            if (mRecNorm.equals(fRecNorm) && random.nextFloat() < 0.35f) {
+                return motherRecessive;
+            }
+        }
+        // 15% chance for a single parent's recessive carrier allele to express
+        if (motherRecessive != null && !motherRecessive.isEmpty() && random.nextFloat() < 0.12f) {
+            return motherRecessive;
+        }
+        if (fatherRecessive != null && !fatherRecessive.isEmpty() && random.nextFloat() < 0.12f) {
+            return fatherRecessive;
+        }
+        return rollWeightedSpecies(motherActive, fatherActive, random, false);
+    }
+
     public static EntityType<?> chooseOffspringType(DragonBase mother, DragonBase father, RandomSource random) {
         String motherKey = getSpeciesKey(mother);
         String fatherKey = getSpeciesKey(father);
@@ -165,8 +233,8 @@ public final class HybridHelper {
     }
 
     public static int computeNextGeneration(DragonBase mother, DragonBase father) {
-        int genM = mother.getData(HybridAttachments.HYBRID_DATA).generation();
-        int genF = father.getData(HybridAttachments.HYBRID_DATA).generation();
+        int genM = Math.max(mother.getData(HybridAttachments.HYBRID_DATA).generation(), mother.getData(HybridAttachments.DRAGON_GENETICS).generation());
+        int genF = Math.max(father.getData(HybridAttachments.HYBRID_DATA).generation(), father.getData(HybridAttachments.DRAGON_GENETICS).generation());
         return Math.max(genM, genF) + 1;
     }
 
@@ -229,13 +297,30 @@ public final class HybridHelper {
         return SPECIES_BREATH_ATTACKS.get(normalized);
     }
 
+    public static String describeBreathForSpecies(String speciesKey) {
+        String normalized = HybridData.rawPath(speciesKey).replace("_", "");
+        return switch (normalized) {
+            case "nightfury" -> "Plasma Fury Bolt";
+            case "deadlynadder" -> "Magnesium Precision Beam";
+            case "monstrousnightmare" -> "Kerosene Gel Flame";
+            case "gronckle" -> "Molten Lava Blast";
+            case "hideouszippleback" -> "Twin-Head Explosive Gas";
+            case "skrill" -> "Directed Lightning Beam";
+            case "whisperingdeath" -> "Concentric Fire Rings";
+            case "speedstinger" -> "None (Pure Melee Striker)";
+            case "terribleterror" -> "Propane Fire Dart";
+            case "hobgobbler" -> "Flaming Acid Drool";
+            default -> HybridData.shortName(speciesKey) + " Breath";
+        };
+    }
+
     public static FaunaAbility createAbilityForSpecies(DragonBase dragon, String speciesKey) {
         String normalized = HybridData.rawPath(speciesKey).replace("_", "");
         return switch (normalized) {
             case "nightfury" -> new LightningStrikeAbility();
             case "deadlynadder" -> (dragon instanceof DeadlynadderEntity) ? new SpikeBarrageAbility() : null;
             case "monstrousnightmare" -> new SelfImmolationAbility();
-            case "hideouszippleback" -> null; // Only granted when breath is gas_breath
+            case "hideouszippleback" -> null;
             case "skrill" -> new LightningShieldAbility();
             case "speedstinger" -> new StingAbility();
             default -> null;
@@ -251,7 +336,7 @@ public final class HybridHelper {
             case "hideouszippleback" -> "Gas Ignite";
             case "skrill" -> "Lightning Shield";
             case "speedstinger" -> "Paralytic Sting";
-            default -> "None (Passive / Melee)";
+            default -> "Passive / Utility Trait";
         };
     }
 
@@ -291,7 +376,6 @@ public final class HybridHelper {
             return;
         }
 
-        // 1. Apply inherited ranged breath attack
         String breathSource = data.effectiveBreathSpecies();
         ResourceLocation targetAttackId = getBreathAttackId(breathSource);
         if (targetAttackId != null && dragon.componentRegistry != null) {
@@ -312,9 +396,6 @@ public final class HybridHelper {
             }
         }
 
-        // 2. Enforce pairing rules:
-        //    - gas_breath ALWAYS pairs with GasIgniteAbility
-        //    - SpikeBarrageAbility ONLY works on a DeadlynadderEntity body
         FaunaAbility desiredAbility;
         if (GAS_BREATH_ATTACK_ID.equals(targetAttackId)) {
             desiredAbility = new GasIgniteAbility();
@@ -341,7 +422,6 @@ public final class HybridHelper {
             dragon.setSecondaryAbility(desiredAbility);
         }
 
-        // 3. Keep Nightmare immolation flag synced with active SelfImmolationAbility
         if (dragon instanceof MonstrousnightmareEntity nightmare) {
             boolean immolationActive = dragon.getSecondaryAbility() instanceof SelfImmolationAbility act && act.isActive();
             if (nightmare.isSelfImmolating() != immolationActive) {
@@ -370,14 +450,16 @@ public final class HybridHelper {
             return;
         }
         dragon.setData(HybridAttachments.HYBRID_DATA, data);
+        DragonGeneticsData genes = ensureGenetics(dragon);
 
-        double bonus = ModConfig.HYBRID_STAT_BONUS.get();
+        double bonus = ModConfig.HYBRID_STAT_BONUS.get() * Math.max(0.25D, 1.0D - genes.inbreedingCoeff());
         if (bonus != 0.0D) {
             applyOrReplaceModifier(dragon.getAttribute(Attributes.MAX_HEALTH), HYBRID_HEALTH_MOD, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
             applyOrReplaceModifier(dragon.getAttribute(Attributes.ATTACK_DAMAGE), HYBRID_DAMAGE_MOD, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
             applyOrReplaceModifier(dragon.getAttribute(Attributes.ARMOR), HYBRID_ARMOR_MOD, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-            dragon.setHealth(dragon.getMaxHealth());
         }
+
+        applyGeneticAttributes(dragon);
 
         double scaleDelta = data.scaleMultiplier() - 1.0D;
         if (Math.abs(scaleDelta) > 0.001D) {
@@ -386,7 +468,6 @@ public final class HybridHelper {
 
         applyInheritedBreathAndAbility(dragon, data);
 
-        // Register UUID -> hybrid species name & tint so Dragon Bonds and Book of Dragons show both
         if (dragon.level() instanceof ServerLevel serverLevel) {
             HybridNameRegistry.register(
                     serverLevel.getServer(),
@@ -397,6 +478,90 @@ public final class HybridHelper {
         }
 
         HybridNetwork.syncToTracking(dragon, data);
+    }
+
+    public static OpenDragonGeneticsScreenPayload buildGeneticsSnapshot(ServerLevel level, DragonBase dragon) {
+        applyGeneticAttributes(dragon);
+        DragonGeneticsData genes = ensureGenetics(dragon);
+        HybridData hybrid = dragon.getData(HybridAttachments.HYBRID_DATA);
+        DragonArmorData armorData = dragon.getData(HybridAttachments.DRAGON_ARMOR);
+
+        String speciesKey = getSpeciesKey(dragon);
+        String displayName = dragon.hasCustomName() && dragon.getCustomName() != null
+                ? dragon.getCustomName().getString()
+                : (hybrid.isHybrid() ? hybrid.hybridSpeciesName() : HybridData.shortName(speciesKey));
+
+        String speciesLabel = hybrid.isHybrid()
+                ? hybrid.hybridSpeciesName() + " (" + HybridData.shortName(hybrid.motherSpecies()) + " x " + HybridData.shortName(hybrid.fatherSpecies()) + ")"
+                : HybridData.shortName(speciesKey) + " (Purebred)";
+
+        String gender = String.valueOf(Genders.of(dragon));
+        var bond = DragonBondData.get(level.getServer()).bond(dragon.getUUID());
+        int bondLevel = bond != null ? bond.level : 0;
+
+        String breathSrc = hybrid.isHybrid() ? hybrid.effectiveBreathSpecies() : speciesKey;
+        String abilitySrc = hybrid.isHybrid() ? hybrid.effectiveAbilitySpecies() : speciesKey;
+
+        String breathDesc = describeBreathForSpecies(breathSrc) + " [" + HybridData.shortName(breathSrc) + "]";
+        String abilityDesc = describeAbilityForSpecies(abilitySrc) + " [" + HybridData.shortName(abilitySrc) + "]";
+
+        String recBreathDesc = genes.recessiveBreath().isEmpty()
+                ? "None"
+                : describeBreathForSpecies(genes.recessiveBreath()) + " [" + HybridData.shortName(genes.recessiveBreath()) + "]";
+        String recAbilityDesc = genes.recessiveAbility().isEmpty()
+                ? "None"
+                : describeAbilityForSpecies(genes.recessiveAbility()) + " [" + HybridData.shortName(genes.recessiveAbility()) + "]";
+        String recSpeciesDesc = genes.recessiveSpecies().isEmpty()
+                ? "Pure Line"
+                : HybridData.shortName(genes.recessiveSpecies());
+
+        double currentHp = dragon.getHealth();
+        double maxHp = dragon.getMaxHealth();
+        double biteDmg = dragon.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        double totalArmor = dragon.getAttributeValue(Attributes.ARMOR);
+        double toughness = dragon.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+        float scale = dragon.getScale();
+        int tintRgb = hybrid.isHybrid() ? hybrid.blendTintRgb() : speciesColor(speciesKey);
+
+        int effectiveGen = Math.max(genes.generation(), hybrid.generation());
+        DragonGeneticsData syncedGenes = new DragonGeneticsData(
+                true, effectiveGen,
+                genes.hpA(), genes.hpB(),
+                genes.biteA(), genes.biteB(),
+                genes.fireA(), genes.fireB(),
+                genes.armorA(), genes.armorB(),
+                genes.speedA(), genes.speedB(),
+                genes.staminaA(), genes.staminaB(),
+                genes.recessiveSpecies(), genes.recessiveBreath(), genes.recessiveAbility(),
+                genes.motherUuid(), genes.fatherUuid(),
+                genes.motherName(), genes.fatherName(),
+                genes.inbreedingCoeff()
+        );
+
+        return new OpenDragonGeneticsScreenPayload(
+                dragon.getId(),
+                displayName,
+                speciesLabel,
+                gender,
+                bondLevel,
+                hybrid.isHybrid(),
+                HybridData.shortName(speciesKey),
+                hybrid.isHybrid() ? HybridData.shortName(hybrid.secondarySpecies()) : "None",
+                breathDesc,
+                abilityDesc,
+                recSpeciesDesc,
+                recBreathDesc,
+                recAbilityDesc,
+                (float) currentHp,
+                (float) maxHp,
+                (float) biteDmg,
+                (float) totalArmor,
+                (float) toughness,
+                scale,
+                tintRgb,
+                armorData != null && !com.dragonhybrids.data.DragonArmorData.EMPTY.equals(armorData),
+                syncedGenes
+        );
     }
 
     private static void applyOrReplaceModifier(AttributeInstance instance, ResourceLocation id, double amount, AttributeModifier.Operation op) {

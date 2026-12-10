@@ -83,6 +83,8 @@ public final class DragonArmorHudOverlay {
 
     private static void drawArmorIconsRightAligned(GuiGraphics guiGraphics, int rightX, int y, int armor) {
         RenderSystem.enableBlend();
+        RenderSystem.texParameter(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, org.lwjgl.opengl.GL11.GL_TEXTURE_MIN_FILTER, org.lwjgl.opengl.GL11.GL_NEAREST);
+        RenderSystem.texParameter(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, org.lwjgl.opengl.GL11.GL_TEXTURE_MAG_FILTER, org.lwjgl.opengl.GL11.GL_NEAREST);
         for (int i = 0; i < 10; i++) {
             int x = rightX - (i + 1) * 8 - 1;
             int threshold = i * 2 + 1;
@@ -99,6 +101,8 @@ public final class DragonArmorHudOverlay {
 
     private static void drawArmorIconsLeftAligned(GuiGraphics guiGraphics, int leftX, int y, int armor) {
         RenderSystem.enableBlend();
+        RenderSystem.texParameter(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, org.lwjgl.opengl.GL11.GL_TEXTURE_MIN_FILTER, org.lwjgl.opengl.GL11.GL_NEAREST);
+        RenderSystem.texParameter(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, org.lwjgl.opengl.GL11.GL_TEXTURE_MAG_FILTER, org.lwjgl.opengl.GL11.GL_NEAREST);
         for (int i = 0; i < 10; i++) {
             int x = leftX + i * 8;
             int threshold = i * 2 + 1;

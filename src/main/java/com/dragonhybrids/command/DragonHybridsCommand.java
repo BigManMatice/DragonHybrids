@@ -3,7 +3,7 @@ package com.dragonhybrids.command;
 import com.dragonhybrids.data.HybridAttachments;
 import com.dragonhybrids.data.HybridData;
 import com.dragonhybrids.data.OreWatchlistData;
-import com.dragonhybrids.util.CaveCompanionHandler;
+import com.dragonhybrids.item.GeneticLensItem;
 import com.dragonhybrids.util.GronckleUtilityHandler;
 import com.dragonhybrids.util.HybridHelper;
 import com.mojang.brigadier.CommandDispatcher;
@@ -12,10 +12,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import net.dragonbond.data.DragonBondData;
-import net.dragonbond.gender.Genders;
 import net.magister.bookofdragons.entity.base.dragon.DragonBase;
-import net.magister.liberanimalium.chassis.component.ranged.OmniAttackHandler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -25,15 +22,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -84,9 +82,31 @@ public final class DragonHybridsCommand {
                 .then(Commands.literal("bore")
                         .requires(src -> src.hasPermission(2))
                         .executes(GronckleUtilityHandler::toggleBoreCommand))
-                .then(Commands.literal("dump")
+                .then(Commands.literal("inspect")
+                        .executes(DragonHybridsCommand::inspectDragonGui))
+                .then(Commands.literal("stage")
                         .requires(src -> src.hasPermission(2))
-                        .executes(DragonHybridsCommand::dumpNearestDragon))
+                        .then(Commands.argument("level", IntegerArgumentType.integer(1, 5))
+                                .executes(ctx -> {
+                                    int stage = IntegerArgumentType.getInteger(ctx, "level");
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    List<DragonBase> dragons = player.level().getEntitiesOfClass(DragonBase.class, player.getBoundingBox().inflate(24.0D));
+                                    if (dragons.isEmpty()) {
+                                        ctx.getSource().sendFailure(Component.literal("No dragon found within 24 blocks."));
+                                        return 0;
+                                    }
+                                    DragonBase nearest = dragons.get(0);
+                                    com.dragonhybrids.util.DragonStageScalingHandler.setStage(nearest, stage);
+                                    ctx.getSource().sendSuccess(() -> Component.literal(
+                                            "Set " + nearest.getDisplayName().getString() + " to Stage " + stage
+                                                    + " (" + (int) nearest.getMaxHealth() + " HP, "
+                                                    + String.format(java.util.Locale.ROOT, "%.2fx", com.dragonhybrids.util.DragonStageScalingHandler.getAbilityDamageMultiplier(nearest))
+                                                    + " ability power)"
+                                    ), true);
+                                    return 1;
+                                })))
+                .then(Commands.literal("dump")
+                        .executes(DragonHybridsCommand::inspectDragonGui))
                 .then(buildWatchlistCommand())
                 .then(buildSpawnCommand()
                         .requires(src -> src.hasPermission(2)));
@@ -250,63 +270,43 @@ public final class DragonHybridsCommand {
         return Commands.literal("spawn").then(motherArg);
     }
 
-    private static int dumpNearestDragon(CommandContext<CommandSourceStack> ctx) {
-        CommandSourceStack source = ctx.getSource();
-        Vec3 pos = source.getPosition();
-        ServerLevel level = source.getLevel();
+    private static int inspectDragonGui(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        ServerLevel level = ctx.getSource().getLevel();
 
-        List<DragonBase> dragons = level.getEntitiesOfClass(
-                DragonBase.class,
-                AABB.ofSize(pos, 24.0D, 24.0D, 24.0D)
+        // 1. Prefer the dragon the player is directly looking at within 24 blocks
+        DragonBase target = null;
+        Vec3 eye = player.getEyePosition(1.0F);
+        Vec3 look = player.getViewVector(1.0F);
+        Vec3 end = eye.add(look.scale(24.0D));
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(
+                player, eye, end, player.getBoundingBox().expandTowards(look.scale(24.0D)).inflate(1.5D),
+                e -> e instanceof DragonBase && e.isAlive(), 24.0D * 24.0D
         );
+        if (hit != null && hit.getEntity() instanceof DragonBase lookedAt) {
+            target = lookedAt;
+        }
 
-        if (dragons.isEmpty()) {
-            source.sendFailure(Component.literal("No DragonBase entity found within 24 blocks."));
+        // 2. Fallback to nearest dragon within 24 blocks
+        if (target == null) {
+            Vec3 pos = player.position();
+            List<DragonBase> dragons = level.getEntitiesOfClass(
+                    DragonBase.class,
+                    AABB.ofSize(pos, 24.0D, 24.0D, 24.0D)
+            );
+            if (!dragons.isEmpty()) {
+                target = dragons.stream()
+                        .min(Comparator.comparingDouble(d -> d.distanceToSqr(pos)))
+                        .orElse(null);
+            }
+        }
+
+        if (target == null) {
+            ctx.getSource().sendFailure(Component.literal("Look at or stand near a dragon within 24 blocks to inspect its genetics."));
             return 0;
         }
 
-        DragonBase target = dragons.stream()
-                .min(Comparator.comparingDouble(d -> d.distanceToSqr(pos)))
-                .orElseThrow();
-
-        HybridData hybrid = target.getData(HybridAttachments.HYBRID_DATA);
-        String speciesKey = HybridHelper.getSpeciesKey(target);
-        String gender = String.valueOf(Genders.of(target));
-
-        MinecraftServer server = level.getServer();
-        var bond = DragonBondData.get(server).bond(target.getUUID());
-
-        OmniAttackHandler ranged = target.componentRegistry != null
-                ? target.componentRegistry.get(OmniAttackHandler.class)
-                : null;
-        String liveAttackId = (ranged != null && ranged.getAttackId() != null)
-                ? ranged.getAttackId().toString()
-                : String.valueOf(HybridHelper.getBreathAttackId(speciesKey));
-
-        String liveAbilityName = target.getSecondaryAbility() != null
-                ? target.getSecondaryAbility().getClass().getSimpleName() + " (" + target.getSecondaryAbility().getId() + ")"
-                : "None";
-
-        String breathParent = hybrid.isHybrid() ? hybrid.effectiveBreathSpecies() : speciesKey;
-        String abilityParent = hybrid.isHybrid() ? hybrid.effectiveAbilitySpecies() : speciesKey;
-
-        source.sendSuccess(() -> Component.literal(
-                "=== DragonHybrids Dump ===\n" +
-                        "UUID: " + target.getUUID() + "\n" +
-                        "Hybrid Species: " + hybrid.hybridSpeciesName() + "\n" +
-                        "Lineage: " + hybrid.displayLineage() + "\n" +
-                        "Body Build: " + speciesKey + " (Gene Weight: " + String.format("%.2f", HybridHelper.getGeneWeight(speciesKey)) + ")\n" +
-                        "Tail Graft Parent: " + HybridData.shortName(hybrid.secondarySpecies()) + "\n" +
-                        "Breath Gene: " + HybridData.shortName(breathParent) + " -> " + liveAttackId + "\n" +
-                        "Special Move Gene: " + HybridData.shortName(abilityParent) + " -> " + liveAbilityName + "\n" +
-                        "Gender (DragonBond): " + gender +
-                        " | Bond Level: " + (bond != null ? bond.level : "N/A") +
-                        " | Breeding: " + (bond != null ? bond.breeding : "N/A") + "\n" +
-                        "Scale: " + String.format("%.3f", hybrid.scaleMultiplier()) +
-                        " | Tint: #" + String.format("%06X", hybrid.blendTintRgb()) +
-                        " | Visual Aura: " + hybrid.activeVisualState()
-        ), false);
-
+        GeneticLensItem.openInspector(player, level, target);
         return 1;
     }
 
@@ -368,12 +368,8 @@ public final class DragonHybridsCommand {
         HybridHelper.applyHybridTraits(dragon, data);
 
         source.sendSuccess(() -> Component.literal(
-                "Spawned " + data.hybridSpeciesName() + " (" + data.displayLineage() + ")\n" +
-                        "  Body: " + HybridData.shortName(resolvedKey) +
-                        " | Tail: " + HybridData.shortName(data.secondarySpecies()) +
-                        " | Breath: " + HybridData.shortName(data.effectiveBreathSpecies()) +
-                        " | Special Move: " + HybridHelper.describeAbilityForSpecies(data.effectiveAbilitySpecies())
-        ), true);
+                "Spawned " + data.hybridSpeciesName() + " (" + data.displayLineage() + ") — right-click with Genetic Lens or run /dragonhybrids inspect"
+        ).withStyle(ChatFormatting.GOLD), true);
 
         return 1;
     }

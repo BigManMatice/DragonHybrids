@@ -1,0 +1,7 @@
+{
+  "dragonhybrids:plugin": {
+    "entrypoints": {
+      "client": "com.dragonhybrids.compat.DragonHybridsWthitPlugin"
+    }
+  }
+}

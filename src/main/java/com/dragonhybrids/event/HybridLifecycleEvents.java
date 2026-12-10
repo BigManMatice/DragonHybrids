@@ -21,6 +21,7 @@ public class HybridLifecycleEvents {
         }
         Entity entity = event.getEntity();
         if (entity instanceof DragonBase dragon) {
+            HybridHelper.applyGeneticAttributes(dragon);
             HybridData data = dragon.getData(HybridAttachments.HYBRID_DATA);
             if (data.isHybrid()) {
                 HybridHelper.applyHybridTraits(dragon, data);

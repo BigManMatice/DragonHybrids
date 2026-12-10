@@ -24,6 +24,11 @@ public final class HybridNetwork {
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToClient(
+                OpenDragonGeneticsScreenPayload.TYPE,
+                OpenDragonGeneticsScreenPayload.STREAM_CODEC,
+                OpenDragonGeneticsScreenPayload::handleClient
+        );
+        registrar.playToClient(
                 SyncDragonArmorPayload.TYPE,
                 SyncDragonArmorPayload.STREAM_CODEC,
                 SyncDragonArmorPayload::handleClient

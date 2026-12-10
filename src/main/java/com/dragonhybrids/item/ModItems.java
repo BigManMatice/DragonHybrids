@@ -28,7 +28,12 @@ public final class ModItems {
 
     public static final List<DeferredItem<DragonScaleArmorItem>> ALL_SPECIES_ARMOR = new ArrayList<>();
 
-        public static final DeferredItem<Item> HEATED_SCALE_CORE = ITEMS.register(
+    public static final DeferredItem<GeneticLensItem> GENETIC_LENS = ITEMS.register(
+            "genetic_lens",
+            () -> new GeneticLensItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final DeferredItem<Item> HEATED_SCALE_CORE = ITEMS.register(
             "heated_scale_core",
             () -> new Item(new Item.Properties().stacksTo(16).fireResistant())
     );
@@ -49,7 +54,6 @@ public final class ModItems {
             () -> new ScentSwabItem(new Item.Properties().stacksTo(64))
     );
 
-    // Legacy generic scale armor items (kept for backwards compatibility)
     public static final DeferredItem<DragonScaleArmorItem> DRAGON_SCALE_HELM = ITEMS.register(
             "dragon_scale_helm",
             () -> new DragonScaleArmorItem(DragonScaleArmorItem.Slot.HEAD, new Item.Properties().stacksTo(1).fireResistant())
@@ -63,7 +67,6 @@ public final class ModItems {
             () -> new DragonScaleArmorItem(DragonScaleArmorItem.Slot.TAIL, new Item.Properties().stacksTo(1).fireResistant())
     );
 
-    // 10 Species-Specific Dragon Armor Sets (each forged with its own unique ingredient)
     public static final DeferredItem<DragonScaleArmorItem> NIGHTFURY_HELM = registerArmor("nightfury_dragon_helm", DragonScaleArmorItem.Slot.HEAD, "nightfury", "Night Fury Scales + Echo Shard");
     public static final DeferredItem<DragonScaleArmorItem> NIGHTFURY_CHEST = registerArmor("nightfury_dragon_chestplate", DragonScaleArmorItem.Slot.CHEST, "nightfury", "Night Fury Scales + Echo Shard");
     public static final DeferredItem<DragonScaleArmorItem> NIGHTFURY_TAIL = registerArmor("nightfury_dragon_tailguard", DragonScaleArmorItem.Slot.TAIL, "nightfury", "Night Fury Scales + Echo Shard");
@@ -108,8 +111,9 @@ public final class ModItems {
             "dragon_hybrids_tab",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.dragonhybrids.main"))
-                    .icon(() -> new ItemStack(NIGHTFURY_HELM.get()))
+                    .icon(() -> new ItemStack(GENETIC_LENS.get()))
                     .displayItems((params, output) -> {
+                        output.accept(GENETIC_LENS.get());
                         output.accept(DragonFeederRegistry.DRAGON_FEEDER_ITEM.get());
                         output.accept(SCENT_SWAB.get());
                         for (DeferredItem<DragonScaleArmorItem> armor : ALL_SPECIES_ARMOR) {

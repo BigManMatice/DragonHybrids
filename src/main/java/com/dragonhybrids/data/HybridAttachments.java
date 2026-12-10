@@ -15,6 +15,11 @@ public final class HybridAttachments {
                     .serialize(HybridData.CODEC)
                     .build());
 
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<DragonGeneticsData>> DRAGON_GENETICS =
+            ATTACHMENT_TYPES.register("dragon_genetics", () -> AttachmentType.builder(() -> DragonGeneticsData.UNINITIALIZED)
+                    .serialize(DragonGeneticsData.CODEC)
+                    .build());
+
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<OreWatchlistData>> ORE_WATCHLIST =
             ATTACHMENT_TYPES.register("ore_watchlist", () -> AttachmentType.builder(() -> OreWatchlistData.EMPTY)
                     .serialize(OreWatchlistData.CODEC)
@@ -25,5 +30,6 @@ public final class HybridAttachments {
             ATTACHMENT_TYPES.register("dragon_armor", () -> AttachmentType.builder(() -> DragonArmorData.EMPTY)
                     .serialize(DragonArmorData.CODEC)
                     .build());
+
     private HybridAttachments() {}
 }

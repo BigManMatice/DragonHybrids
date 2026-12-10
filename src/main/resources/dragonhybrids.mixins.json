@@ -1,33 +1,37 @@
 {
-  "required": true,
-  "minVersion": "0.8",
-  "package": "com.dragonhybrids.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "mixins": [
-    "FaunaTeammateMixin", "BreedingMixin",
-    "DragonBaseTickMixin", "DragonBaseInteractMixin", "RattlestaffBoreMixin",
-    "PlayerShoulderDragonMixin",
-    "PlayerShoulderAccessor",
-    "DragonEggMixin",
-    "EntityTypeNameMixin",
-    "SpikeBarrageAbilityMixin",
-    "OmniAttackHandlerMixin"
-  ],
-  "client": [
-    "client.FaunaRendererMixin",
-    "client.LightTextureMixin",
-    "client.BondScreenMixin",
-    "client.TrackerPageMixin",
-    "client.DragonPageSpreadMixin",
-    "client.DragonListSpreadMixin",
-    "client.MenuDataDragonMixin",
-    "client.TrackerDataEntryMixin",
-    "client.TamedDragonRecordMixin",
-    "client.DragonPageMessageMixin",
-    "client.DragonPortraitMixin",
-    "client.DragonNamesMixin"
-  ],
-  "injectors": {
-    "defaultRequire": 1
-  }
+    "required":  true,
+    "minVersion":  "0.8",
+    "package":  "com.dragonhybrids.mixin",
+    "compatibilityLevel":  "JAVA_21",
+    "mixins":  [
+                   "FaunaTeammateMixin",
+                   "BreedingMixin",
+                   "DragonBaseTickMixin",
+                   "DragonBaseInteractMixin",
+                   "RattlestaffBoreMixin",
+                   "PlayerShoulderDragonMixin",
+                   "PlayerShoulderAccessor",
+                   "DragonEggMixin",
+                   "EntityTypeNameMixin",
+                   "SpikeBarrageAbilityMixin",
+                   "OmniAttackHandlerMixin"
+               ],
+    "client":  [
+                   "client.FaunaRendererMixin",
+                   "client.RiderHudMixin",
+                   "client.LightTextureMixin",
+                   "client.BondScreenMixin",
+                   "client.TrackerPageMixin",
+                   "client.DragonPageSpreadMixin",
+                   "client.DragonListSpreadMixin",
+                   "client.MenuDataDragonMixin",
+                   "client.TrackerDataEntryMixin",
+                   "client.TamedDragonRecordMixin",
+                   "client.DragonPageMessageMixin",
+                   "client.DragonPortraitMixin",
+                   "client.DragonNamesMixin"
+               ],
+    "injectors":  {
+                      "defaultRequire":  1
+                  }
 }

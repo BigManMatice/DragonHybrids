@@ -26,6 +26,7 @@ public abstract class DragonBaseTickMixin {
     @Inject(method = "tickHost", at = @At("TAIL"))
     private void dragonhybrids$tickHybridAndCaveCompanion(CallbackInfo ci) {
         DragonBase self = (DragonBase) (Object) this;
+        if (!self.level().isClientSide()) { com.dragonhybrids.util.DragonStageScalingHandler.tickStageScaling(self); }
         HybridData data = self.getData(HybridAttachments.HYBRID_DATA);
         Level level = self.level();
 

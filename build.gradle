@@ -10,6 +10,7 @@ version = mod_version
 group = mod_group_id
 
 repositories {
+    maven { url = 'https://api.modrinth.com/maven' }
     mavenLocal()
     mavenCentral()
     maven {
@@ -69,6 +70,8 @@ neoForge {
 }
 
 dependencies {
+    compileOnly "maven.modrinth:jade:15.10.2+neoforge"
+    compileOnly "maven.modrinth:wthit:neo-12.6.0"
     // Compile directly against the exact modpack JARs dropped into libs/
     // without modifying or bundling them.
     compileOnly fileTree(dir: 'libs', include: ['*.jar'])
@@ -99,6 +102,7 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 repositories {
+    maven { url = 'https://api.modrinth.com/maven' }
     mavenLocal()
     mavenCentral()
     maven {

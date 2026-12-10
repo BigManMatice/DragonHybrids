@@ -1,6 +1,9 @@
 package com.dragonhybrids.mixin;
 
 import com.dragonhybrids.DragonHybridsMod;
+import com.dragonhybrids.data.DragonGeneticsData;
+import com.dragonhybrids.data.HybridAttachments;
+import com.dragonhybrids.data.HybridData;
 import com.dragonhybrids.util.HybridHelper;
 import net.dragonbond.breed.Breeding;
 import net.dragonbond.data.DragonBondData;
@@ -33,11 +36,6 @@ public abstract class BreedingMixin {
     @Unique
     private static final ThreadLocal<String> DRAGONHYBRIDS_RESOLVED_SPECIES = new ThreadLocal<>();
 
-    /**
-     * Unlocks the same-species gate inside Breeding.lambda$tick$0(DragonBase self, DragonBase candidate)
-     * so opposite-sex dragons of different species enter courtship, pathfind together, and lay eggs.
-     * Bytecode: ordinal 0 is candidate.getType(), ordinal 1 is self.getType().
-     */
     @Redirect(
             method = "lambda$tick$0",
             at = @At(
@@ -53,10 +51,6 @@ public abstract class BreedingMixin {
         return candidate.getType();
     }
 
-    /**
-     * Redirects the partner type check in Breeding.force(DragonBase, DragonBase)
-     * so cross-species pairs pass DragonBond's force-breed command check.
-     */
     @Redirect(
             method = "force",
             at = @At(
@@ -72,10 +66,6 @@ public abstract class BreedingMixin {
         return other.getType();
     }
 
-    /**
-     * Captures both parents entering Breeding.layEgg so the DragonEgg creation redirect
-     * knows both parent species and genotypes.
-     */
     @Inject(method = "layEgg", at = @At("HEAD"))
     private static void dragonhybrids$captureParents(
             ServerLevel level,
@@ -104,10 +94,6 @@ public abstract class BreedingMixin {
         DRAGONHYBRIDS_RESOLVED_SPECIES.remove();
     }
 
-    /**
-     * Intercepts DragonEgg.create(Level, String) inside Breeding.layEgg to pick the
-     * offspring species and stamp hybrid parent species IDs into the egg's persistent NBT.
-     */
     @Redirect(
             method = "layEgg",
             at = @At(
@@ -115,28 +101,74 @@ public abstract class BreedingMixin {
                     target = "Lnet/dragonbond/egg/DragonEgg;create(Lnet/minecraft/world/level/Level;Ljava/lang/String;)Lnet/dragonbond/egg/DragonEgg;"
             )
     )
-    private static DragonEgg dragonhybrids$createHybridEgg(Level level, String originalSpeciesKey) {
+    private static DragonEgg dragonhybrids$createGeneticEgg(Level level, String originalSpeciesKey) {
         DragonBase p1 = DRAGONHYBRIDS_PARENT_A.get();
         DragonBase p2 = DRAGONHYBRIDS_PARENT_B.get();
 
-        if (p1 != null && p2 != null && HybridHelper.isCrossSpeciesPair(p1, p2) && HybridHelper.canCrossBreed(p1, p2)) {
+        if (p1 != null && p2 != null) {
             DragonBase mother = HybridHelper.resolveMother(p1, p2);
             DragonBase father = HybridHelper.resolveFather(p1, p2);
 
-            EntityType<?> chosenType = HybridHelper.chooseOffspringType(mother, father, level.getRandom());
-            String resolvedKey = BuiltInRegistries.ENTITY_TYPE.getKey(chosenType).toString();
+            DragonGeneticsData motherGenes = HybridHelper.ensureGenetics(mother);
+            DragonGeneticsData fatherGenes = HybridHelper.ensureGenetics(father);
+
             String motherKey = HybridHelper.getSpeciesKey(mother);
             String fatherKey = HybridHelper.getSpeciesKey(father);
-            int generation = HybridHelper.computeNextGeneration(mother, father);
+            HybridData mHybrid = mother.getData(HybridAttachments.HYBRID_DATA);
+            HybridData fHybrid = father.getData(HybridAttachments.HYBRID_DATA);
+
+            String mBreath = mHybrid.isHybrid() ? mHybrid.effectiveBreathSpecies() : motherKey;
+            String fBreath = fHybrid.isHybrid() ? fHybrid.effectiveBreathSpecies() : fatherKey;
+            String mAbility = mHybrid.isHybrid() ? mHybrid.effectiveAbilitySpecies() : motherKey;
+            String fAbility = fHybrid.isHybrid() ? fHybrid.effectiveAbilitySpecies() : fatherKey;
+
+            boolean cross = HybridHelper.isCrossSpeciesPair(p1, p2) && HybridHelper.canCrossBreed(p1, p2);
+            String resolvedKey = originalSpeciesKey;
+            if (cross) {
+                EntityType<?> chosenType = HybridHelper.chooseOffspringType(mother, father, level.getRandom());
+                resolvedKey = BuiltInRegistries.ENTITY_TYPE.getKey(chosenType).toString();
+            }
+
+            String resolvedBreath = HybridHelper.rollTraitWithRecessives(
+                    mBreath, fBreath, motherGenes.recessiveBreath(), fatherGenes.recessiveBreath(), level.getRandom());
+            String resolvedAbility = HybridHelper.rollTraitWithRecessives(
+                    mAbility, fAbility, motherGenes.recessiveAbility(), fatherGenes.recessiveAbility(), level.getRandom());
+
+            String motherName = mother.hasCustomName() && mother.getCustomName() != null
+                    ? mother.getCustomName().getString()
+                    : (mHybrid.isHybrid() ? mHybrid.hybridSpeciesName() : HybridData.shortName(motherKey));
+            String fatherName = father.hasCustomName() && father.getCustomName() != null
+                    ? father.getCustomName().getString()
+                    : (fHybrid.isHybrid() ? fHybrid.hybridSpeciesName() : HybridData.shortName(fatherKey));
+
+            DragonGeneticsData childGenes = DragonGeneticsData.inheritFromParents(
+                    motherGenes, mother.getUUID(), motherName, motherKey, mBreath, mAbility,
+                    fatherGenes, father.getUUID(), fatherName, fatherKey, fBreath, fAbility,
+                    resolvedKey, resolvedBreath, resolvedAbility, level.getRandom()
+            );
 
             DRAGONHYBRIDS_RESOLVED_SPECIES.set(resolvedKey);
-
             DragonEgg egg = DragonEgg.create(level, resolvedKey);
             if (egg != null) {
                 CompoundTag persistent = egg.getPersistentData();
-                HybridHelper.writeEggHybridTag(persistent, motherKey, fatherKey, resolvedKey, generation);
-                DragonHybridsMod.LOGGER.info("Created hybrid egg: {} x {} -> {} (Gen {})",
-                        motherKey, fatherKey, resolvedKey, generation);
+                persistent.put(HybridHelper.NBT_GENETICS_ROOT, childGenes.toTag());
+
+                // Also store hybrid data if cross-species OR if recessive trait expressed
+                boolean recessiveExpressed = !HybridData.rawPath(resolvedBreath).replace("_", "").equals(HybridData.rawPath(resolvedKey).replace("_", ""))
+                        || !HybridData.rawPath(resolvedAbility).replace("_", "").equals(HybridData.rawPath(resolvedKey).replace("_", ""));
+
+                if (cross || recessiveExpressed) {
+                    int generation = childGenes.generation();
+                    HybridHelper.writeEggHybridTag(persistent, motherKey, fatherKey, resolvedKey, generation);
+                    CompoundTag hTag = persistent.getCompound(HybridHelper.NBT_HYBRID_ROOT);
+                    hTag.putString("BreathSpecies", resolvedBreath);
+                    hTag.putString("AbilitySpecies", resolvedAbility);
+                    DragonHybridsMod.LOGGER.info("Created genetic/hybrid egg: {} x {} -> {} (Gen {}, Grade {})",
+                            motherKey, fatherKey, resolvedKey, generation, childGenes.bloodlineGrade());
+                } else {
+                    DragonHybridsMod.LOGGER.info("Created purebred genetic egg: {} (Gen {}, Grade {})",
+                            resolvedKey, childGenes.generation(), childGenes.bloodlineGrade());
+                }
             }
             return egg;
         }
@@ -144,10 +176,6 @@ public abstract class BreedingMixin {
         return DragonEgg.create(level, originalSpeciesKey);
     }
 
-    /**
-     * Ensures DragonEgg.setParents receives the resolved offspring species ID rather than always
-     * defaulting to parent1.speciesId().
-     */
     @Redirect(
             method = "layEgg",
             at = @At(

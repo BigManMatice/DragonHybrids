@@ -11,6 +11,22 @@ import java.util.Random;
 public final class ModConfig {
     public static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.BooleanValue ENABLE_STAGE_SCALING;
+    public static final ModConfigSpec.DoubleValue STAGE_1_MAX_HP;
+    public static final ModConfigSpec.DoubleValue STAGE_2_MAX_HP;
+    public static final ModConfigSpec.DoubleValue STAGE_3_MAX_HP;
+    public static final ModConfigSpec.DoubleValue STAGE_4_MAX_HP;
+    public static final ModConfigSpec.DoubleValue STAGE_5_MAX_HP;
+    public static final ModConfigSpec.DoubleValue STAGE_1_ABILITY_MULT;
+    public static final ModConfigSpec.DoubleValue STAGE_5_ABILITY_MULT;
+    public static final ModConfigSpec.DoubleValue STAGE_5_ARMOR_BONUS;
+    public static final ModConfigSpec.DoubleValue STAGE_5_TOUGHNESS_BONUS;
+    public static final ModConfigSpec.DoubleValue STAGE_5_SCALE_MULT;
+    public static final ModConfigSpec.DoubleValue STAGE_5_COOLDOWN_REDUCTION;
+    public static final ModConfigSpec.DoubleValue STAGE_5_REGEN_PER_SECOND;
+    public static final ModConfigSpec.BooleanValue SCALE_SMALL_COMPANION_DRAGONS;
+    public static final ModConfigSpec.BooleanValue SHOW_DRAGON_STAGE_HUD;
+    public static final ModConfigSpec.BooleanValue COMPACT_MOUNT_HEALTH_BAR;
     private static final java.util.List<Double> ASSIGNED_WEIGHTS = new java.util.ArrayList<>();
     public static final ModConfigSpec.BooleanValue ENABLE_CROSS_BREEDING;
     public static final ModConfigSpec.BooleanValue ALLOW_HYBRID_OFFSPRING_TO_BREED;
@@ -94,6 +110,24 @@ public final class ModConfig {
                 .define("enableTailGrafting", true);
         BUILDER.pop();
 
+                BUILDER.comment("Ice & Fire-tier Stage 1 (20 HP) to Stage 5 (500 HP) dragon & ability scaling").push("stage_scaling");
+        ENABLE_STAGE_SCALING = BUILDER.comment("Enable Stage 1 to Stage 5 scaling for dragons and their abilities.").define("enableStageScaling", true);
+        STAGE_1_MAX_HP = BUILDER.comment("Base Max HP at Stage 1 (Hatchling). Default: 20.0").defineInRange("stage1MaxHp", 20.0D, 1.0D, 10000.0D);
+        STAGE_2_MAX_HP = BUILDER.comment("Base Max HP at Stage 2 (Juvenile). Default: 95.0").defineInRange("stage2MaxHp", 95.0D, 1.0D, 10000.0D);
+        STAGE_3_MAX_HP = BUILDER.comment("Base Max HP at Stage 3 (Sub-Adult). Default: 210.0").defineInRange("stage3MaxHp", 210.0D, 1.0D, 10000.0D);
+        STAGE_4_MAX_HP = BUILDER.comment("Base Max HP at Stage 4 (Adult). Default: 350.0").defineInRange("stage4MaxHp", 350.0D, 1.0D, 10000.0D);
+        STAGE_5_MAX_HP = BUILDER.comment("Base Max HP at Stage 5 (Ancient / Titan). Default: 500.0").defineInRange("stage5MaxHp", 500.0D, 1.0D, 50000.0D);
+        STAGE_1_ABILITY_MULT = BUILDER.comment("Breath & special ability damage multiplier at Stage 1. Default: 1.0").defineInRange("stage1AbilityMultiplier", 1.0D, 0.1D, 100.0D);
+        STAGE_5_ABILITY_MULT = BUILDER.comment("Breath & special ability damage multiplier at Stage 5. Default: 5.0").defineInRange("stage5AbilityMultiplier", 5.0D, 0.5D, 100.0D);
+        STAGE_5_ARMOR_BONUS = BUILDER.comment("Flat Armor bonus at Stage 5. Default: 22.0").defineInRange("stage5ArmorBonus", 22.0D, 0.0D, 200.0D);
+        STAGE_5_TOUGHNESS_BONUS = BUILDER.comment("Flat Armor Toughness bonus at Stage 5. Default: 10.0").defineInRange("stage5ToughnessBonus", 10.0D, 0.0D, 100.0D);
+        STAGE_5_SCALE_MULT = BUILDER.comment("Physical scale multiplier at Stage 5. Default: 1.55").defineInRange("stage5ScaleMultiplier", 1.55D, 0.5D, 4.0D);
+        STAGE_5_COOLDOWN_REDUCTION = BUILDER.comment("Ability & breath cooldown reduction at Stage 5. Default: 0.45").defineInRange("stage5CooldownReduction", 0.45D, 0.0D, 0.85D);
+        STAGE_5_REGEN_PER_SECOND = BUILDER.comment("Passive HP regenerated per second at Stage 5. Default: 2.5").defineInRange("stage5RegenPerSecond", 2.5D, 0.0D, 100.0D);
+        SCALE_SMALL_COMPANION_DRAGONS = BUILDER.comment("If false, tiny shoulder/pack species scale at 50% of full dragon HP/size.").define("scaleSmallCompanionDragonsFull", false);
+        SHOW_DRAGON_STAGE_HUD = BUILDER.comment("Show a crisp HUD overlay with Dragon Stage (1-5) and Growth % when looking at a dragon. Default: false").define("showDragonStageHud", false);
+        COMPACT_MOUNT_HEALTH_BAR = BUILDER.comment("Squash high-HP dragon mount hearts onto 1 color-layered row instead of filling the screen in first-person. Default: true").define("compactMountHealthBar", true);
+        BUILDER.pop();
         SPEC = BUILDER.build();
     }
 
