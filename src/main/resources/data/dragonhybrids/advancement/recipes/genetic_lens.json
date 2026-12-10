@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_gold_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": ["minecraft:gold_ingot"] }
+        ]
+      }
+    },
+    "has_amethyst_shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": ["minecraft:amethyst_shard"] }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "dragonhybrids:genetic_lens"
+      }
+    }
+  },
+  "requirements": [
+    ["has_gold_ingot", "has_amethyst_shard", "has_the_recipe"]
+  ],
+  "rewards": {
+    "recipes": ["dragonhybrids:genetic_lens"]
+  }
+}
