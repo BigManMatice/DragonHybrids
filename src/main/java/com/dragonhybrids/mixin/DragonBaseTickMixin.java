@@ -3,6 +3,7 @@ package com.dragonhybrids.mixin;
 import com.dragonhybrids.data.HybridAttachments;
 import com.dragonhybrids.data.HybridData;
 import com.dragonhybrids.network.HybridNetwork;
+import com.dragonhybrids.util.ApexDragonHandler;
 import com.dragonhybrids.util.CaveCompanionHandler;
 import com.dragonhybrids.util.HybridHelper;
 import net.magister.bookofdragons.entity.ability.LightningShieldAbility;
@@ -26,7 +27,13 @@ public abstract class DragonBaseTickMixin {
     @Inject(method = "tickHost", at = @At("TAIL"))
     private void dragonhybrids$tickHybridAndCaveCompanion(CallbackInfo ci) {
         DragonBase self = (DragonBase) (Object) this;
-        if (!self.level().isClientSide()) { com.dragonhybrids.util.DragonStageScalingHandler.tickStageScaling(self); }
+        if (!self.level().isClientSide()) {
+            com.dragonhybrids.util.DragonStageScalingHandler.tickStageScaling(self);
+            ApexDragonHandler.tickServer(self);
+        } else {
+            ApexDragonHandler.tickClient(self, self.level());
+        }
+
         HybridData data = self.getData(HybridAttachments.HYBRID_DATA);
         Level level = self.level();
 
@@ -42,7 +49,14 @@ public abstract class DragonBaseTickMixin {
             CaveCompanionHandler.tickClient(self, data);
         }
 
+        int apexBit = ApexDragonHandler.isApex(self) ? 0x10 : 0;
+
         if (!data.isHybrid()) {
+            if (!level.isClientSide() && (data.activeVisualState() & 0x10) != apexBit) {
+                HybridData updated = data.withActiveVisualState((data.activeVisualState() & 0x0F) | apexBit);
+                self.setData(HybridAttachments.HYBRID_DATA, updated);
+                HybridNetwork.syncToTracking(self, updated);
+            }
             return;
         }
 
@@ -74,6 +88,7 @@ public abstract class DragonBaseTickMixin {
                     desiredVisual = HybridData.VISUAL_LIGHTNING_SHIELD;
                 }
             }
+            desiredVisual |= apexBit;
 
             if (data.activeVisualState() != desiredVisual) {
                 HybridData updated = data.withActiveVisualState(desiredVisual);
@@ -81,7 +96,7 @@ public abstract class DragonBaseTickMixin {
                 HybridNetwork.syncToTracking(self, updated);
             }
         } else {
-            if (data.activeVisualState() == HybridData.VISUAL_LIGHTNING_SHIELD && !(self instanceof SkrillEntity)) {
+            if ((data.activeVisualState() & 0x0F) == HybridData.VISUAL_LIGHTNING_SHIELD && !(self instanceof SkrillEntity)) {
                 spawnAuraParticles(self, level, ParticleTypes.ELECTRIC_SPARK, 4);
             }
         }

@@ -46,6 +46,9 @@ public class DragonHybridsMod {
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.DragonStageScalingHandler::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, GeneticLensItem::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(GeneticsCombatHandler::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.ApexDragonHandler::onEntityJoinLevel);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.ApexDragonHandler::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.ApexDragonHandler::onLivingChangeTarget);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.GronckleUtilityHandler::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.GronckleUtilityHandler::onEntityLeaveLevel);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.NightmareUtilityHandler::onEntityInteract);

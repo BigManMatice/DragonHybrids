@@ -4,6 +4,7 @@ import com.dragonhybrids.DragonHybridsMod;
 import com.dragonhybrids.data.DragonGeneticsData;
 import com.dragonhybrids.data.HybridAttachments;
 import com.dragonhybrids.data.HybridData;
+import com.dragonhybrids.util.ApexDragonHandler;
 import com.dragonhybrids.util.HybridHelper;
 import net.dragonbond.egg.DragonEgg;
 import net.magister.bookofdragons.entity.base.dragon.DragonBase;
@@ -65,6 +66,8 @@ public abstract class DragonEggMixin {
                 DragonHybridsMod.LOGGER.info("Hatched hybrid dragon {} ({})",
                         dragon.getUUID(), data.displayLineage());
             }
+
+            ApexDragonHandler.rollApexOnHatch(dragon, persistent, level.getRandom());
         }
 
         return level.addFreshEntity(spawnedEntity);

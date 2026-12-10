@@ -4,6 +4,7 @@ import com.dragonhybrids.data.HybridAttachments;
 import com.dragonhybrids.data.HybridData;
 import com.dragonhybrids.data.HybridNameRegistry;
 import com.dragonhybrids.network.HybridNetwork;
+import com.dragonhybrids.util.ApexDragonHandler;
 import com.dragonhybrids.util.HybridHelper;
 import net.magister.bookofdragons.entity.base.dragon.DragonBase;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,6 +27,10 @@ public class HybridLifecycleEvents {
             if (data.isHybrid()) {
                 HybridHelper.applyHybridTraits(dragon, data);
             }
+            com.dragonhybrids.data.DragonArmorData armor = dragon.getData(HybridAttachments.DRAGON_ARMOR);
+            if (armor != null && !armor.isEmpty()) {
+                com.dragonhybrids.util.DragonArmorHandler.applyArmorAttributes(dragon, armor);
+            }
         }
     }
 
@@ -33,8 +38,12 @@ public class HybridLifecycleEvents {
     public void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getEntity() instanceof ServerPlayer player && event.getTarget() instanceof DragonBase dragon) {
             HybridData data = dragon.getData(HybridAttachments.HYBRID_DATA);
-            if (data.isHybrid()) {
+            if (data.isHybrid() || ApexDragonHandler.isApex(dragon)) {
                 HybridNetwork.syncToPlayer(player, dragon, data);
+            }
+            com.dragonhybrids.data.DragonArmorData armor = dragon.getData(HybridAttachments.DRAGON_ARMOR);
+            if (armor != null && !armor.isEmpty()) {
+                HybridNetwork.syncArmorToPlayer(player, dragon, armor);
             }
         }
     }

@@ -108,6 +108,11 @@ public final class DragonHybridsCommand {
                 .then(Commands.literal("dump")
                         .executes(DragonHybridsCommand::inspectDragonGui))
                 .then(buildWatchlistCommand())
+                .then(Commands.literal("make_apex")
+                        .requires(src -> src.hasPermission(2))
+                        .executes(DragonHybridsCommand::makeNearestDragonApex))
+                .then(buildSpawnApexCommand()
+                        .requires(src -> src.hasPermission(2)))
                 .then(buildSpawnCommand()
                         .requires(src -> src.hasPermission(2)));
 
@@ -372,5 +377,110 @@ public final class DragonHybridsCommand {
         ).withStyle(ChatFormatting.GOLD), true);
 
         return 1;
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> buildSpawnApexCommand() {
+        var genArg = Commands.argument("generation", IntegerArgumentType.integer(1, 20))
+                .executes(ctx -> spawnApexDragon(
+                        ctx,
+                        ResourceLocationArgument.getId(ctx, "species1"),
+                        ResourceLocationArgument.getId(ctx, "species2"),
+                        IntegerArgumentType.getInteger(ctx, "generation")
+                ));
+
+        var species2Arg = Commands.argument("species2", ResourceLocationArgument.id())
+                .suggests(DRAGON_SPECIES_SUGGESTIONS)
+                .executes(ctx -> spawnApexDragon(
+                        ctx,
+                        ResourceLocationArgument.getId(ctx, "species1"),
+                        ResourceLocationArgument.getId(ctx, "species2"),
+                        2
+                ))
+                .then(genArg);
+
+        var species1Arg = Commands.argument("species1", ResourceLocationArgument.id())
+                .suggests(DRAGON_SPECIES_SUGGESTIONS)
+                .executes(ctx -> spawnApexDragon(
+                        ctx,
+                        ResourceLocationArgument.getId(ctx, "species1"),
+                        null,
+                        1
+                ))
+                .then(species2Arg);
+
+        return Commands.literal("spawn_apex").then(species1Arg);
+    }
+
+    private static int makeNearestDragonApex(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        ServerLevel level = ctx.getSource().getLevel();
+
+        DragonBase target = null;
+        Vec3 eye = player.getEyePosition(1.0F);
+        Vec3 look = player.getViewVector(1.0F);
+        Vec3 end = eye.add(look.scale(24.0D));
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(
+                player, eye, end, player.getBoundingBox().expandTowards(look.scale(24.0D)).inflate(1.5D),
+                e -> e instanceof DragonBase && e.isAlive(), 24.0D * 24.0D
+        );
+        if (hit != null && hit.getEntity() instanceof DragonBase lookedAt) {
+            target = lookedAt;
+        }
+        if (target == null) {
+            Vec3 pos = player.position();
+            List<DragonBase> dragons = level.getEntitiesOfClass(DragonBase.class, AABB.ofSize(pos, 24.0D, 24.0D, 24.0D));
+            if (!dragons.isEmpty()) {
+                target = dragons.stream().min(Comparator.comparingDouble(d -> d.distanceToSqr(pos))).orElse(null);
+            }
+        }
+        if (target == null) {
+            ctx.getSource().sendFailure(Component.literal("Look at or stand near a dragon within 24 blocks."));
+            return 0;
+        }
+
+        com.dragonhybrids.util.ApexDragonHandler.setApex(target, true, true);
+        DragonBase finalTarget = target;
+        ctx.getSource().sendSuccess(() -> Component.literal("Awakened ")
+                .withStyle(ChatFormatting.GOLD)
+                .append(Component.literal("APEX " + finalTarget.getDisplayName().getString()).withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD))
+                .append(Component.literal(" (" + (int) finalTarget.getMaxHealth() + " HP)").withStyle(ChatFormatting.GOLD)), true);
+        return 1;
+    }
+
+    private static int spawnApexDragon(
+            CommandContext<CommandSourceStack> ctx,
+            ResourceLocation species1,
+            ResourceLocation species2,
+            int generation
+    ) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        ServerLevel level = source.getLevel();
+
+        if (species2 == null || species1.equals(species2)) {
+            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(species1).orElse(null);
+            if (type == null) {
+                source.sendFailure(Component.literal("Unknown dragon species: " + species1));
+                return 0;
+            }
+            Entity created = type.spawn(level, null, null, BlockPos.containing(source.getPosition()), MobSpawnType.COMMAND, true, false);
+            if (!(created instanceof DragonBase dragon)) {
+                if (created != null) created.discard();
+                source.sendFailure(Component.literal("Entity is not a DragonBase: " + species1));
+                return 0;
+            }
+            com.dragonhybrids.util.ApexDragonHandler.setApex(dragon, true, true);
+            source.sendSuccess(() -> Component.literal("Spawned Purebred APEX " + HybridData.shortName(species1.toString())
+                    + " (" + (int) dragon.getMaxHealth() + " HP)").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
+            return 1;
+        }
+
+        int result = spawnHybrid(ctx, species1, species2, generation, null, null);
+        if (result > 0) {
+            Vec3 pos = source.getPosition();
+            List<DragonBase> spawned = level.getEntitiesOfClass(DragonBase.class, AABB.ofSize(pos, 6.0D, 6.0D, 6.0D));
+            spawned.stream().min(Comparator.comparingDouble(d -> d.distanceToSqr(pos)))
+                    .ifPresent(d -> com.dragonhybrids.util.ApexDragonHandler.setApex(d, true, true));
+        }
+        return result;
     }
 }

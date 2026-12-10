@@ -27,6 +27,15 @@ public final class ModConfig {
     public static final ModConfigSpec.BooleanValue SCALE_SMALL_COMPANION_DRAGONS;
     public static final ModConfigSpec.BooleanValue SHOW_DRAGON_STAGE_HUD;
     public static final ModConfigSpec.BooleanValue COMPACT_MOUNT_HEALTH_BAR;
+    public static final ModConfigSpec.BooleanValue ENABLE_APEX_DRAGONS;
+    public static final ModConfigSpec.DoubleValue WILD_APEX_SPAWN_CHANCE;
+    public static final ModConfigSpec.DoubleValue HATCH_APEX_BASE_CHANCE;
+    public static final ModConfigSpec.DoubleValue APEX_PARENT_INHERIT_CHANCE;
+    public static final ModConfigSpec.DoubleValue APEX_HEALTH_BONUS;
+    public static final ModConfigSpec.DoubleValue APEX_DAMAGE_BONUS;
+    public static final ModConfigSpec.DoubleValue APEX_ARMOR_BONUS;
+    public static final ModConfigSpec.DoubleValue APEX_SCALE_BONUS;
+    public static final ModConfigSpec.DoubleValue APEX_AURA_RADIUS;
     private static final java.util.List<Double> ASSIGNED_WEIGHTS = new java.util.ArrayList<>();
     public static final ModConfigSpec.BooleanValue ENABLE_CROSS_BREEDING;
     public static final ModConfigSpec.BooleanValue ALLOW_HYBRID_OFFSPRING_TO_BREED;
@@ -128,6 +137,36 @@ public final class ModConfig {
         SHOW_DRAGON_STAGE_HUD = BUILDER.comment("Show a crisp HUD overlay with Dragon Stage (1-5) and Growth % when looking at a dragon. Default: false").define("showDragonStageHud", false);
         COMPACT_MOUNT_HEALTH_BAR = BUILDER.comment("Squash high-HP dragon mount hearts onto 1 color-layered row instead of filling the screen in first-person. Default: true").define("compactMountHealthBar", true);
         BUILDER.pop();
+        BUILDER.comment("Wild & Bred Apex Dragons (rare boss-tier purebreds & hybrids)").push("apex_dragons");
+        ENABLE_APEX_DRAGONS = BUILDER
+                .comment("Enable rare Apex Dragons in the wild and via selective breeding/hatching.")
+                .define("enableApexDragons", true);
+        WILD_APEX_SPAWN_CHANCE = BUILDER
+                .comment("Chance (0.0 - 1.0) for a naturally spawned wild dragon to be a true Wild Apex Dragon. Default: 0.045 (4.5%)")
+                .defineInRange("wildApexSpawnChance", 0.045D, 0.0D, 1.0D);
+        HATCH_APEX_BASE_CHANCE = BUILDER
+                .comment("Base chance (0.0 - 1.0) for an egg to hatch as an Apex Dragon (boosted by high Bloodline Grade and Generation). Default: 0.08 (8%)")
+                .defineInRange("hatchApexBaseChance", 0.08D, 0.0D, 1.0D);
+        APEX_PARENT_INHERIT_CHANCE = BUILDER
+                .comment("Chance (0.0 - 1.0) for an offspring to inherit Apex status when at least one parent is an Apex Dragon. Default: 0.45 (45%)")
+                .defineInRange("apexParentInheritChance", 0.45D, 0.0D, 1.0D);
+        APEX_HEALTH_BONUS = BUILDER
+                .comment("Multiplicative Max Health bonus on Apex Dragons (0.35 = +35%).")
+                .defineInRange("apexHealthBonus", 0.35D, 0.0D, 5.0D);
+        APEX_DAMAGE_BONUS = BUILDER
+                .comment("Multiplicative Melee & Elemental Overcharge damage bonus on Apex Dragons (0.35 = +35%).")
+                .defineInRange("apexDamageBonus", 0.35D, 0.0D, 5.0D);
+        APEX_ARMOR_BONUS = BUILDER
+                .comment("Multiplicative Armor bonus on Apex Dragons (0.25 = +25%).")
+                .defineInRange("apexArmorBonus", 0.25D, 0.0D, 5.0D);
+        APEX_SCALE_BONUS = BUILDER
+                .comment("Multiplicative physical size bonus on Apex Dragons (0.24 = +24% larger Titan frame).")
+                .defineInRange("apexScaleBonus", 0.24D, 0.0D, 1.5D);
+        APEX_AURA_RADIUS = BUILDER
+                .comment("Radius in blocks for the Apex Alpha Pack Rally aura. Default: 24.0")
+                .defineInRange("apexAuraRadius", 24.0D, 4.0D, 64.0D);
+        BUILDER.pop();
+
         SPEC = BUILDER.build();
     }
 

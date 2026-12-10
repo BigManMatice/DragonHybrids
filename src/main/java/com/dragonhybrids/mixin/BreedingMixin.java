@@ -159,7 +159,8 @@ public abstract class BreedingMixin {
 
                 if (cross || recessiveExpressed) {
                     int generation = childGenes.generation();
-                    HybridHelper.writeEggHybridTag(persistent, motherKey, fatherKey, resolvedKey, generation);
+                    if (com.dragonhybrids.util.ApexDragonHandler.isApex(DRAGONHYBRIDS_PARENT_A.get()) || com.dragonhybrids.util.ApexDragonHandler.isApex(DRAGONHYBRIDS_PARENT_B.get())) { egg.getPersistentData().putBoolean(com.dragonhybrids.util.ApexDragonHandler.NBT_PARENT_APEX, true); }
+        HybridHelper.writeEggHybridTag(persistent, motherKey, fatherKey, resolvedKey, generation);
                     CompoundTag hTag = persistent.getCompound(HybridHelper.NBT_HYBRID_ROOT);
                     hTag.putString("BreathSpecies", resolvedBreath);
                     hTag.putString("AbilitySpecies", resolvedAbility);
