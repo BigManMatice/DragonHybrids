@@ -41,6 +41,10 @@ public class DragonHybridsMod {
 
         NeoForge.EVENT_BUS.register(new HybridLifecycleEvents());
         NeoForge.EVENT_BUS.addListener(DragonHybridsCommand::register);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.DragonReputationHandler::onLivingDamagePost);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.DragonReputationHandler::onLivingDeath);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.DragonReputationHandler::onPlayerTickPost);
+        NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.DragonReputationHandler::onLivingChangeTarget);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.DragonStageScalingHandler::onEntityJoinLevel);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.DragonStageScalingHandler::onLivingIncomingDamage);
         NeoForge.EVENT_BUS.addListener(com.dragonhybrids.util.DragonStageScalingHandler::onEntityInteract);

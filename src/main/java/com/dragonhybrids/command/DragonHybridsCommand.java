@@ -105,6 +105,12 @@ public final class DragonHybridsCommand {
                                     ), true);
                                     return 1;
                                 })))
+                .then(Commands.literal("tracker")
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            com.dragonhybrids.util.DragonReputationHandler.sendTrackerReadout(player);
+                            return 1;
+                        }))
                 .then(Commands.literal("dump")
                         .executes(DragonHybridsCommand::inspectDragonGui))
                 .then(buildWatchlistCommand())
