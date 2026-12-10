@@ -3,6 +3,7 @@ package com.dragonhybrids.block.entity;
 import com.dragonhybrids.menu.DragonFeederMenu;
 import com.dragonhybrids.registry.DragonFeederRegistry;
 import net.magister.bookofdragons.entity.base.dragon.DragonBase;
+import net.magister.liberanimalium.chassis.component.simulation.FaunaNeedsSystem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -35,6 +36,7 @@ public class DragonFeederBlockEntity extends RandomizableContainerBlockEntity {
     public static final int SLOT_COUNT = 9;
     private static final int FEED_INTERVAL_TICKS = 40;
     private static final double FEED_RADIUS = 8.0D;
+    private static final int HUNGER_EAT_THRESHOLD = 92; // FaunaNeedsSystem max hunger is 100
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private int cooldown = 0;
@@ -126,10 +128,12 @@ public class DragonFeederBlockEntity extends RandomizableContainerBlockEntity {
 
         boolean fedAny = false;
         for (DragonBase dragon : dragons) {
+            FaunaNeedsSystem needs = dragon.getNeedsSystem();
             boolean needsHeal = dragon.getHealth() < dragon.getMaxHealth();
+            boolean isHungry = needs != null && needs.getFoodLevel() < HUNGER_EAT_THRESHOLD;
             boolean isBaby = dragon.isBaby();
             boolean breedingReady = isDragonBondBreedingReady(serverLevel, dragon);
-            if (!needsHeal && !isBaby && !breedingReady) {
+            if (!needsHeal && !isHungry && !isBaby && !breedingReady) {
                 continue;
             }
 
@@ -145,7 +149,15 @@ public class DragonFeederBlockEntity extends RandomizableContainerBlockEntity {
                 feeder.setItem(slot, ItemStack.EMPTY);
             }
 
-            if (needsHeal) {
+            if (needs != null) {
+                int foodBefore = needs.getFoodLevel();
+                boolean ateFoodProps = needs.eat(single);
+                // Fallback for non-FoodProperties items (e.g. Gronckle stone/ores) or if all nutrition went to healing
+                if (!ateFoodProps || needs.getFoodLevel() <= foodBefore) {
+                    needs.feed(favorite ? 25 : 15);
+                }
+            }
+            if (needsHeal && dragon.getHealth() < dragon.getMaxHealth()) {
                 dragon.heal(favorite ? 6.0F : 4.0F);
             }
             if (isBaby) {

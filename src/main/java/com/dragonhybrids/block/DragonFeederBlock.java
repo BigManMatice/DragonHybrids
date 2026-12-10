@@ -77,8 +77,8 @@ public class DragonFeederBlock extends BaseEntityBlock {
                 Containers.dropContents(level, pos, feeder);
                 level.updateNeighbourForOutputSignal(pos, this);
             }
-            super.onRemove(state, level, pos, newState, movedByPiston);
         }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override
