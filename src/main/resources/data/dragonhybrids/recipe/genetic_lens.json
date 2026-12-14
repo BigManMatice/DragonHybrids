@@ -3,14 +3,16 @@
   "category": "equipment",
   "group": "dragon_lens",
   "pattern": [
-    " G ",
-    "GAG",
-    " S "
+    "GPG",
+    "IAC",
+    "   "
   ],
   "key": {
     "G": { "item": "minecraft:gold_ingot" },
     "A": { "item": "minecraft:amethyst_shard" },
-    "S": { "item": "minecraft:stick" }
+    "I": { "item": "minecraft:iron_ingot" },
+    "P": {"item":  "minecraft:glass_pane"},
+    "C": {"item":  "minecraft:copper_ingot"}
   },
   "result": {
     "id": "dragonhybrids:genetic_lens",
